@@ -8,7 +8,7 @@ Pasos que se usaron con Sakhir (modelo «Bahrain International Circuit», Sketch
 1. `tops.py`: dibuja cada malla vista desde arriba para encontrar cuál es la pista (en Sakhir, el nodo 98).
 2. `sample.cjs`: muestrea el trazado SVG del circuito (el `layout_path` de la base) → `svgpts.json`.
 3. `align.py`: alinea el trazado con la malla de la pista (escala, giro y posición). En Sakhir: error medio 1,1 m.
-4. `stepA.py`: texturas → reemplaza logos de terceros por el de CM'S F1 (lista `LOGOS`), achica a 512 px y pasa a JPEG.
+4. `stepA.py`: texturas → reemplaza logos de terceros por el de CM'S F2 (lista `LOGOS`), achica a 512 px y pasa a JPEG.
 5. `stepB.mjs` (necesita `npm i meshoptimizer` en una carpeta aparte): comprime la geometría (EXT_meshopt_compression).
 6. `heights.py`: matriz modelo → trazado, alturas del asfalto por la vuelta y largo del trazado → `tracks.json`.
 
@@ -31,4 +31,4 @@ Canadá (Gilles Villeneuve 2019) e Indianápolis (óvalo) cargados el 12/12/2026
 «Sepang International Circuit 2025 layout» (Dave Bored, CC BY 4.0, hay que dar el crédito): el asfalto es una
 malla sola (nodo 91), así que el eje se sacó directo de ahí (máscara a 1 m + camino de costo mínimo por el centro,
 cortando la recta para dar la vuelta completa), el SVG se generó desde ese eje (migración 106, sin `fix`) y la
-matriz es sólo escala/traslado. Logos de Petronas/Rolex/UBS/Allianz/Assetto Corsa reemplazados por el de CM'S F1.
+matriz es sólo escala/traslado. Logos de Petronas/Rolex/UBS/Allianz/Assetto Corsa reemplazados por el de CM'S F2.

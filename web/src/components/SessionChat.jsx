@@ -86,7 +86,7 @@ export default function SessionChat({ raceId, session }) {
   useEffect(() => () => { const mr = recorder.current; if (mr?.state === 'recording') { mr.discard = true; mr.stop(); } }, []);
 
   // Otros botones de la página (por ejemplo el del dashboard) pueden abrir el chat
-  useEffect(() => { const h = () => setOpen(true); window.addEventListener('cmsf1-open-chat', h); return () => window.removeEventListener('cmsf1-open-chat', h); }, []);
+  useEffect(() => { const h = () => setOpen(true); window.addEventListener('cmsf2-open-chat', h); return () => window.removeEventListener('cmsf2-open-chat', h); }, []);
 
   // Equipo propio para el canal privado: el perfil del jefe ya lo trae; el del piloto puede venir sin team_id
   useEffect(() => {

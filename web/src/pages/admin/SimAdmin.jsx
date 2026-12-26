@@ -241,7 +241,7 @@ export default function SimAdmin() {
 
       <form className="panel pad form" onSubmit={runTest}>
         <h2 className="h3">Sesión de prueba</h2>
-        <p className="faint" style={{ margin: 0 }}>Se corre en la temporada oculta "Pruebas" con la parrilla de la Temporada 3. No suma puntos ni aparece en tablas ni calendario. Sirve para ver cómo se ve una transmisión.</p>
+        <p className="faint" style={{ margin: 0 }}>Se corre en la temporada oculta "Pruebas" con la parrilla actual. No suma puntos ni aparece en tablas ni calendario. Sirve para ver cómo se ve una transmisión.</p>
         <div className="form-row">
           <Field id="tc" label="Circuito">
             <select id="tc" required value={test.circuit_id} onChange={(e) => setTest({ ...test, circuit_id: e.target.value })}>

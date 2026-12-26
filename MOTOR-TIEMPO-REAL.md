@@ -1,10 +1,10 @@
-# CM'S F1 — Motor en tiempo real (`cmsf1-rt/1`): qué cambió y cómo leerlo desde otro programa
+# CM'S F2 — Motor en tiempo real (`cmsf2-rt/1`): qué cambió y cómo leerlo desde otro programa
 
 Documento para el visor en Unreal Engine (o cualquier otro programa que lea la carrera). Fecha: 24/12/2026.
 
 ## 1. Lo que cambió
 
-| Antes (`cmsf1-sim/9`) | Ahora (`cmsf1-rt/1`) |
+| Antes (`cmsf2-sim/9`) | Ahora (`cmsf2-rt/1`) |
 |---|---|
 | Una semilla secreta definía toda la suerte antes de largar. Al final se recalculaba todo. | No hay nada decidido. Cada cosa se sortea cuando pasa. Lo transmitido ES el resultado: no se recalcula ni se verifica. |
 | Se calculaba por sector (3 por vuelta, ~30 s cada uno). | Se calcula por **tramo**: 20 por vuelta, ~4,5 s cada uno. |

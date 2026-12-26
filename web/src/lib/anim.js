@@ -14,7 +14,7 @@ export const ANIM_SECTIONS = [
   ['live', 'Transmisión en vivo', 'Avisos, banderas y carteles que entran y salen con movimiento.'],
   ['menu', 'Menú y avisos', 'El menú del celular y los mensajes de la página se deslizan.'],
 ];
-const KEY = 'cmsf1-anim';
+const KEY = 'cmsf2-anim';
 
 export function readAnim() {
   let saved = null;

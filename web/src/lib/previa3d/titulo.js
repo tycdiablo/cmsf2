@@ -16,7 +16,7 @@ export function titulo(R, d) {
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, color: i ? new THREE.Color(0.02, 0.02, 0.05) : 0xffffff, depthWrite: false }));
     m.position.set(0, -178 + up0, -i * 7); m.renderOrder = 20 - i; g.add(m); layers.push(m);
   }
-  const lt = new THREE.CanvasTexture(d.logo ? tint(d.logo, '#ff0a00') : canvas(4, 4)); lt.colorSpace = THREE.SRGBColorSpace; lt.anisotropy = 8;
+  const lt = new THREE.CanvasTexture(d.logo ? tint(d.logo, '#0090ff') : canvas(4, 4)); lt.colorSpace = THREE.SRGBColorSpace; lt.anisotropy = 8;
   const lh = d.logo ? d.logo.height / d.logo.width : 0.5, logo = new THREE.Mesh(new THREE.PlaneGeometry(1, lh), new THREE.MeshBasicMaterial({ map: lt, transparent: true, depthWrite: false }));
   logo.renderOrder = 30; g.add(logo);
   const bg = canvas(1024, 576), b = bg.getContext('2d');
@@ -37,7 +37,7 @@ export function titulo(R, d) {
       layers.forEach((m, i) => { m.material.opacity = i === layers.length - 1 ? on : on * tilt * 2 + (i > 7 ? on * 0.6 : 0); m.visible = m.material.opacity > 0.01; m.scale.setScalar(lerp(1.12, 1, on)); });
       const bk = out(1.1, 1.8, t), z = k * (1 + 0.03 * t), e = H * 0.15 * bk * (1 - 0.25 * tilt);
       ui.save(); ui.translate(W / 2, H / 2); ui.transform(1, 0, 0, 1, 0, 0); ui.translate(-W / 2, -H / 2);
-      if (bk > 0) { bars(ui, W / 2, -80 + e + 40 * tilt, true, H, '#ff0a00', 84 * z * (1 - 0.35 * tilt)); bars(ui, W / 2, H + 10 - e * 0.86, false, H, '#ff0a00', 84 * z * (1 + 0.3 * tilt)); }
+      if (bk > 0) { bars(ui, W / 2, -80 + e + 40 * tilt, true, H, '#0090ff', 84 * z * (1 - 0.35 * tilt)); bars(ui, W / 2, H + 10 - e * 0.86, false, H, '#0090ff', 84 * z * (1 + 0.3 * tilt)); }
       ui.restore();
       const w = sm(D - 0.22, D, t); if (w > 0) { ui.fillStyle = `rgba(200,10,0,${w})`; ui.fillRect(0, 0, W, H); }
     },

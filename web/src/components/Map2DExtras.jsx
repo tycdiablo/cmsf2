@@ -106,9 +106,9 @@ export async function shareMapPng(svgEl, title) {
   const c = document.createElement('canvas'); c.width = W; c.height = H + 60;
   const g = c.getContext('2d'); g.fillStyle = '#15151e'; g.fillRect(0, 0, c.width, c.height);
   g.drawImage(img, 0, 0, W, H);
-  g.fillStyle = '#fff'; g.font = 'bold 28px sans-serif'; g.fillText(title ?? "CM'S F1", 24, H + 42);
+  g.fillStyle = '#fff'; g.font = 'bold 28px sans-serif'; g.fillText(title ?? "CM'S F2", 24, H + 42);
   const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
-  const file = new File([blob], 'mapa-cmsf1.png', { type: 'image/png' });
+  const file = new File([blob], 'mapa-cmsf2.png', { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title }); return; } catch { /* cancelado */ } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
@@ -140,14 +140,14 @@ export async function lastLapGif({ track, byDriver, info, title }) {
       const pt = path.getPointAtLength(((p % 1) + 1) % 1 * len);
       g.beginPath(); g.arc(tx(pt.x), ty(pt.y), 6, 0, Math.PI * 2); g.fillStyle = info[id]?.color ?? '#888'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke();
     }
-    g.fillStyle = '#fff'; g.font = 'bold 14px sans-serif'; g.fillText(`${title ?? "CM'S F1"} · última vuelta`, 10, H + 20);
+    g.fillStyle = '#fff'; g.font = 'bold 14px sans-serif'; g.fillText(`${title ?? "CM'S F2"} · última vuelta`, 10, H + 20);
     const { data } = g.getImageData(0, 0, c.width, c.height);
     const pal = quantize(data, 64), idx = applyPalette(data, pal);
     enc.writeFrame(idx, c.width, c.height, { palette: pal, delay: 120 });
   }
   enc.finish(); svg.remove();
   const blob = new Blob([enc.bytes()], { type: 'image/gif' });
-  const file = new File([blob], 'ultima-vuelta-cmsf1.gif', { type: 'image/gif' });
+  const file = new File([blob], 'ultima-vuelta-cmsf2.gif', { type: 'image/gif' });
   if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title }); return; } catch { /* cancelado */ } }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }

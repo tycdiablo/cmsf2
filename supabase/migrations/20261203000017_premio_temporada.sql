@@ -115,4 +115,4 @@ begin
   end loop;
 end $$;
 
-select cron.schedule('cmsf1-season-end', '*/10 * * * *', 'select private.season_end_check()');
+select cron.schedule('cmsf2-season-end', '*/10 * * * *', 'select private.season_end_check()');

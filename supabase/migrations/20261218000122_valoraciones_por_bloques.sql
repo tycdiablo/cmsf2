@@ -238,7 +238,7 @@ declare r smallint; pid bigint;
 begin
   if not (select private.is_admin()) then raise exception 'Sólo un admin puede pedir valoraciones.'; end if;
   select ra.id into r from public.races ra join public.seasons se on se.id = ra.season_id
-  where ra.round % 3 = 0 and not se.hidden and se.source = 'cmsf1'
+  where ra.round % 3 = 0 and not se.hidden and se.source = 'cmsf2'
     and exists (select 1 from public.race_results rr where rr.race_id = ra.id and rr.session = 'carrera')
   order by ra.season_id desc, ra.round desc limit 1;
   if r is null then raise exception 'Todavía no hay un bloque de 3 carreras completo.'; end if;
@@ -329,7 +329,7 @@ begin
   select rs.id, rs.race_id, rs.session::text as session, ra.season_id, ra.round, se.hidden, se.source into s
   from public.race_sims rs join public.races ra on ra.id = rs.race_id join public.seasons se on se.id = ra.season_id
   where rs.id = p_sim;
-  if s.id is null or s.hidden or s.source <> 'cmsf1' then return; end if;
+  if s.id is null or s.hidden or s.source <> 'cmsf2' then return; end if;
 
   perform private.make_repair_reports(p_sim);
 

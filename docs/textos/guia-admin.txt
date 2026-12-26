@@ -1,4 +1,4 @@
-*Guía del panel admin de CM'S F1* 🛠️
+*Guía del panel admin de CM'S F2* 🛠️
 
 Entrás con tu cuenta y tocás *Panel* arriba a la derecha. Todo lo que cambies queda en el registro público (*Transparencia*).
 

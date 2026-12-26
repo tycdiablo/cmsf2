@@ -13,7 +13,7 @@ begin
   if v_team is null or v_role not in ('jefe', 'admin') then raise exception 'Sólo los jefes de equipo pueden ofertar.'; end if;
   if p_amount is null or p_amount <= 0 then raise exception 'Poné un monto válido.'; end if;
   if not exists (select 1 from public.teams t where t.id = v_team and t.active) then raise exception 'Tu equipo no está activo.'; end if;
-  perform pg_advisory_xact_lock(hashtext('cmsf1-oferta'), v_team::int); -- dos ofertas del mismo equipo a la vez, de a una
+  perform pg_advisory_xact_lock(hashtext('cmsf2-oferta'), v_team::int); -- dos ofertas del mismo equipo a la vez, de a una
   select * into m from public.driver_market where id = p_market for update;
   if m.id is null or not m.published then raise exception 'No existe esa subasta.'; end if;
   if m.auction_state is distinct from 'abierta' then raise exception 'Esa subasta no está abierta.'; end if;

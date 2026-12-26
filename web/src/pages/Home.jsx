@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase';
 import { fmtDateTime, fmtDate } from '../lib/format';
 import Countdown from '../components/Countdown';
 import { DriverTable, TeamTable } from '../components/StandingsTables';
-import { Loading, ErrorBox, DriverLink } from '../components/ui';
+import { Loading, ErrorBox, Empty, DriverLink } from '../components/ui';
 import TeamCard from '../components/TeamCard';
 import NewsImage from '../components/NewsImage';
 import { useLiveRace } from '../lib/live';
@@ -29,13 +29,12 @@ function LiveHero({ base, race }) {
 function SeasonStrip({ base, races }) {
   const ups = useUpcoming();
   const ev = nextEvent(ups.data);
-  // Carreras sin fecha: no se muestra nada, ni "a confirmar".
   return (
     <section className="strip" aria-label="Próxima sesión">
       <div className="wrap">
         <div>
           <p className="kicker">{base.current?.name}{ev ? (ev.kind === 'test' ? ` · ${SESSION_NAME.test}` : ` · Ronda ${ev.round} · ${SESSION_NAME[ev.session] ?? ev.session}`) : ''}</p>
-          <p className="strip-title">{ev ? ev.raceName : 'Calendario en preparación'}</p>
+          <p className="strip-title">{ev ? ev.raceName : 'Calendario a confirmar'}</p>
           {ev && <p className="muted" style={{ margin: 0 }}>{fmtDateTime(ev.at)}</p>}
         </div>
         {ev ? <Countdown to={ev.at} /> : <Link className="btn ghost" to="/reglamento">Ver el reglamento</Link>}
@@ -81,7 +80,14 @@ function LatestNews({ base }) {
   const { data } = useQuery('news:home', async () =>
     supabase.from('news').select('id, slug, title, dek, image_url, team_id, published_at, created_at, sim_id, featured, ai_generated').eq('status', 'publicada').order('featured', { ascending: false }).order('created_at', { ascending: false }).limit(30).then(must).then((r) => sortNews(r).slice(0, 5)));
   if (!data) return <div className="wrap section"><Loading rows={4} /></div>;
-  if (!data.length) return null;
+  if (!data.length) {
+    return (
+      <section className="section wrap" aria-labelledby="news-h">
+        <div className="section-head"><h2 id="news-h" className="h2">Noticias</h2><Link className="more" to="/noticias">Ver todas</Link></div>
+        <Empty title="Todavía no hay noticias">Las primeras salen cuando se confirmen los equipos y los pilotos.</Empty>
+      </section>
+    );
+  }
   const [lead, ...rest] = data;
   return (
     <section className="wrap news-top" aria-labelledby="news-h">
@@ -139,9 +145,11 @@ export default function Home() {
 
       <section className="section wrap" aria-labelledby="eq">
         <div className="section-head"><h2 id="eq" className="h2">Equipos</h2><Link className="more" to="/equipos">Ver todos</Link></div>
-        <div className="grid two">
-          {active.map((t) => <TeamCard key={t.id} base={b} team={t} />)}
-        </div>
+        {active.length ? (
+          <div className="grid two">
+            {active.map((t) => <TeamCard key={t.id} base={b} team={t} />)}
+          </div>
+        ) : <Empty title="Equipos a confirmar">Todavía no hay ninguno confirmado para la {b.current?.name ?? 'primera temporada'}.</Empty>}
       </section>
 
       <Champions base={b} />

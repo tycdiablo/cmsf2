@@ -24,7 +24,7 @@ export function loadImage(src) {
   return imgs.get(src);
 }
 
-export const rgb = (hex) => { const n = parseInt(/^#[0-9a-f]{6}$/i.test(hex ?? '') ? hex.slice(1) : 'e10600', 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+export const rgb = (hex) => { const n = parseInt(/^#[0-9a-f]{6}$/i.test(hex ?? '') ? hex.slice(1) : '007ac9', 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 export const rgba = (hex, a) => `rgba(${rgb(hex).join(',')},${a})`;
 export const lum = (hex) => { const [r, g, b] = rgb(hex); return (r * 299 + g * 587 + b * 114) / 1000; };
 export const ink = (hex) => (lum(hex) > 150 ? '#101016' : '#ffffff');
@@ -77,12 +77,12 @@ export async function drawPlaca(cv, d) {
   const display = css.getPropertyValue('--display').trim() || 'sans-serif', body = "'Titillium Web', system-ui, sans-serif";
   try { await Promise.all([document.fonts.load(`900 60px ${display}`), document.fonts.load(`700 40px ${body}`), document.fonts.load("60px 'F1 Pos'")]); } catch { /* usa las del sistema */ }
   const people = (d.people ?? []).filter(Boolean);
-  const [logo, photo, faces, logos] = await Promise.all([loadImage('/logo-cmsf1.webp'), loadImage(d.photo), Promise.all(people.map((p) => loadImage(p.photo))), Promise.all(people.map((p) => loadImage(p.logo)))]);
+  const [logo, photo, faces, logos] = await Promise.all([loadImage('/logo-cmsf2.webp'), loadImage(d.photo), Promise.all(people.map((p) => loadImage(p.photo))), Promise.all(people.map((p) => loadImage(p.logo)))]);
   // Se dibuja aparte y se copia al final: así no parpadea mientras se escribe
   const off = document.createElement('canvas'); off.width = W; off.height = H;
   const ctx = off.getContext('2d');
   const wide = W > H, P = 64, f = d.f ?? {}, p0 = people[0];
-  const col = d.color || p0?.color || '#e10600', acc = bright(col), font = display;
+  const col = d.color || p0?.color || '#007ac9', acc = bright(col), font = display;
   const T = (text, o) => block(ctx, text, { font, ...o });
 
   if (spec.draw === 'doc') { drawDoc(); return copy(); }
@@ -111,7 +111,7 @@ export async function drawPlaca(cv, d) {
   };
   const foot = () => {
     ctx.fillStyle = acc; ctx.fillRect(0, H - 12, W, 12);
-    ctx.font = `600 24px ${body}`; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.textAlign = 'left'; ctx.fillText('cms-f1.netlify.app', P, H - 44);
+    ctx.font = `600 24px ${body}`; ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.textAlign = 'left'; ctx.fillText('cms-f2.netlify.app', P, H - 44);
     if (d.sponsor) { ctx.textAlign = 'right'; ctx.fillText(d.sponsor, W - P, H - 44); ctx.textAlign = 'left'; }
   };
   const tag = (text, x, y, size = 40) => {
@@ -220,7 +220,7 @@ export async function drawPlaca(cv, d) {
     ctx.fillStyle = '#f7f7f4'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#15151e'; ctx.fillRect(0, 0, W, 170);
     if (logo) contain(ctx, logo, P, 50, 190, 76);
     if (d.event) T(d.event, { x: W - P, y: 68, w: W - P * 2 - 240, h: 42, size: 30, weight: 700, align: 'right', upper: true });
-    ctx.fillStyle = '#e10600'; ctx.fillRect(0, 170, W, 10);
+    ctx.fillStyle = '#007ac9'; ctx.fillRect(0, 170, W, 10);
     let y = 220; const lw = wide ? 300 : 230, tx = P + lw, tw = W - P - tx, k = H > 1500 ? 1.2 : H < 1100 ? 0.82 : 1;
     const rows = [['De', f.kicker], ['Fecha', new Date().toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' })], ['Asunto', f.title], ['Piloto', p0 ? `${p0.num != null ? `N.° ${p0.num} · ` : ''}${p0.name}` : ''], ['Equipo', p0?.team], ['Hecho', f.fact], ['Infracción', f.rule], ['Decisión', f.decision], ['Motivo', f.sub]].filter(([, v]) => String(v ?? '').trim());
     const each = (H - 140 - y) / rows.length;
@@ -230,7 +230,7 @@ export async function drawPlaca(cv, d) {
       const h = T(v, { x: tx, y, w: tw, h: Math.max(each * 1.35, 44), size: (strong ? 38 : 30) * k, min: 18, weight: strong ? 700 : 500, font: body, color: strong ? '#b00500' : '#15151e', lh: 1.28 });
       y += h + 20 * k; ctx.fillStyle = '#d9d9d2'; ctx.fillRect(P, y - 10 * k, W - P * 2, 2); y += 6 * k;
     }
-    ctx.font = `600 22px ${body}`; ctx.fillStyle = '#6a6a78'; ctx.fillText("Comisarios deportivos de CM'S F1 · cms-f1.netlify.app", P, H - 46);
+    ctx.font = `600 22px ${body}`; ctx.fillStyle = '#6a6a78'; ctx.fillText("Comisarios deportivos de CM'S F2 · cms-f2.netlify.app", P, H - 46);
   }
   function copy() { cv.width = W; cv.height = H; cv.getContext('2d').drawImage(off, 0, 0); return cv; }
 }

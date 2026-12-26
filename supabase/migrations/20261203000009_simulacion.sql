@@ -14,7 +14,7 @@
 alter table public.seasons add column hidden boolean not null default false;
 
 insert into public.seasons (number, name, status, source, hidden, notes)
-values (99, 'Pruebas', 'futura', 'cmsf1', true,
+values (99, 'Pruebas', 'futura', 'cmsf2', true,
         'Temporada oculta para probar la simulación. No aparece en la web ni suma a ningún campeonato.')
 on conflict (number) do nothing;
 
@@ -277,4 +277,4 @@ begin
 end $$;
 
 create extension if not exists pg_cron;
-select cron.schedule('cmsf1-race-clock', '* * * * *', $$select private.race_clock()$$);
+select cron.schedule('cmsf2-race-clock', '* * * * *', $$select private.race_clock()$$);

@@ -60,7 +60,7 @@ export function buildDrive(P, Lm, halfRoad, baseLapMs, opts = {}) {
   const kap = curv.map((_, i) => { let x = 0; for (let j = -w; j <= w; j++) x += curv[(i + j + N) % N]; return x / (2 * w + 1); });
   let grip = 1.6;
   const lapS = Number(baseLapMs) > 0 ? Number(baseLapMs) / 1000 : 0;
-  if (lapS) { let lo = 0.5, hi = 3; for (let it = 0; it < 18; it++) { grip = (lo + hi) / 2; if (lapTime(solveLap(kap, ds, grip), ds) > lapS) lo = grip; else hi = grip; } }
+  if (lapS) { let lo = 0.15, hi = 3; for (let it = 0; it < 18; it++) { grip = (lo + hi) / 2; if (lapTime(solveLap(kap, ds, grip), ds) > lapS) lo = grip; else hi = grip; } }
   let v = solveLap(kap, ds, grip);
   // Velocidad real medida (opts.speedProfile, km/h a lo largo de la vuelta, p. ej. Sepang con la onboard de Verstappen):
   // reemplaza a la física estimada. Se escala para que la vuelta dure lo mismo que la base del circuito.

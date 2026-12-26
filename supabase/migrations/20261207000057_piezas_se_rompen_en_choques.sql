@@ -11,7 +11,7 @@ begin
   select rs.id, rs.race_id, rs.session::text as session, ra.season_id, se.hidden, se.source into s
   from public.race_sims rs join public.races ra on ra.id = rs.race_id join public.seasons se on se.id = ra.season_id
   where rs.id = p_sim;
-  if s.id is null or s.hidden or s.source <> 'cmsf1' or s.session not in ('carrera', 'sprint') then return; end if;
+  if s.id is null or s.hidden or s.source <> 'cmsf2' or s.session not in ('carrera', 'sprint') then return; end if;
 
   if private.flag('parts') then
     update public.part_units set condition = greatest(0, condition - case when s.session = 'carrera' then 20 else 8 end)

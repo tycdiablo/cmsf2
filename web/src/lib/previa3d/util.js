@@ -3,7 +3,7 @@
 import '@fontsource/mr-dafoe';
 
 export const WIDE = "'F1 Display'", BLACK = "'F1 Display'", REG = "'F1'", SCRIPT = "'Mr Dafoe'";
-export const RED = '#ff0a00', NAVY = '#0a0a18', LIME = '#f8ff46';
+export const RED = '#0090ff', NAVY = '#0a0a18', LIME = '#f8ff46';
 export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 /** 0 → 1 entre a y b, arrancando y frenando suave */
 export const sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };

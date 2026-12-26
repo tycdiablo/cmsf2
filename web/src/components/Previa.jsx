@@ -69,8 +69,8 @@ async function buildData({ raceName, round, session, circuit, tech, weather, gri
   for (const x of w) cnt[x.drivers?.name] = (cnt[x.drivers?.name] ?? 0) + 1;
   const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0], ph = Object.fromEntries(fotos.map((f) => [f.id, Object.fromEntries(Object.entries(f.placa_photos ?? {}).map(([k, u]) => [k, img(u, 1200)]))])), sprint = session === 'sprint', last = w.at(-1);
   return {
-    slug: circuit?.slug ?? tech?.slug ?? '', place: circuit?.city || circuit?.name || raceName, country: circuit?.country || raceName, round: round ? `Fecha ${round}` : "CM'S F1",
-    title: ['Gran Premio', `de ${raceName}`], kicker: `${sprint ? 'Sprint' : "CM'S F1"}${round ? ` • Fecha ${round}` : ''}`, year: seas[0]?.name ?? '', sprint,
+    slug: circuit?.slug ?? tech?.slug ?? '', place: circuit?.city || circuit?.name || raceName, country: circuit?.country || raceName, round: round ? `Fecha ${round}` : "CM'S F2",
+    title: ['Gran Premio', `de ${raceName}`], kicker: `${sprint ? 'Sprint' : "CM'S F2"}${round ? ` • Fecha ${round}` : ''}`, year: seas[0]?.name ?? '', sprint,
     laps, km: circuit?.length_km ? num(circuit.length_km) : null, turns: Number(tech?.turns ?? circuit?.turns) || 0, drs, sectors: tech?.sectors ?? null, trackPts: trackPts(circuit),
     winners: w.length ? [[`${w.length > 1 ? 'Primer ganador' : 'Ganador'} · T${w[0].races.seasons.number}`, w[0].drivers?.name], top && top[1] > 1 ? [`Más victorias · ${top[1]}`, top[0]] : null, w.length > 1 ? [`Último ganador · T${last.races.seasons.number}`, last.drivers?.name] : null].filter(Boolean) : [],
     data: [['Se pierde en boxes', tech?.pit_loss_ms ? `${Math.round(tech.pit_loss_ms / 1000)} s` : null], ['Zonas de DRS', drs || null], ['Prob. de lluvia', weather?.rain_prob != null ? `${Math.round(weather.rain_prob)} %` : null], ['Aire / pista', weather?.air_c != null && weather?.track_c != null ? `${Math.round(weather.air_c)}° / ${Math.round(weather.track_c)}°` : null]],
@@ -82,7 +82,7 @@ async function buildData({ raceName, round, session, circuit, tech, weather, gri
 
 export default function Previa({ onClose: close, raceName, round, session, circuit, tech, weather, grid, info, seasonId, toFormation = null, auto = false, from = 'intro' }) {
   const voices = useManifest();
-  const [voiceId, setVoiceId] = useState(() => { try { return localStorage.getItem('cmsf1-previa-voz') || ''; } catch { return ''; } });
+  const [voiceId, setVoiceId] = useState(() => { try { return localStorage.getItem('cmsf2-previa-voz') || ''; } catch { return ''; } });
   const voice = voices?.find((v) => v.id === voiceId) ?? voices?.[0] ?? null;
   const [stage, setStage] = useState(from);
   const [mute, setMute] = useState(false); // el navegador no dejó arrancar con sonido (la previa se abrió sola)
@@ -283,7 +283,7 @@ export default function Previa({ onClose: close, raceName, round, session, circu
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
-  const pickVoice = (id) => { setVoiceId(id); try { localStorage.setItem('cmsf1-previa-voz', id); } catch { /* sin almacenamiento */ } };
+  const pickVoice = (id) => { setVoiceId(id); try { localStorage.setItem('cmsf2-previa-voz', id); } catch { /* sin almacenamiento */ } };
 
   const title = `${sprint ? 'Sprint · ' : ''}Gran Premio de ${raceName}`;
 

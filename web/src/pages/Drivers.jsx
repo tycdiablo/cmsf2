@@ -45,8 +45,8 @@ export default function Drivers() {
           </div>
         ) : <Empty title="Pilotos a confirmar">Cuando los equipos confirmen sus pilotos, aparecen acá con su número, valoración e historial.</Empty>}
 
-        <h2 className="display h2" style={{ margin: '56px 0 12px' }}>Todos los pilotos de la historia</h2>
-        {!all.data ? <Loading rows={6} /> : (
+        {!all.data ? <Loading rows={6} /> : veterans.length > 0 && <>
+          <h2 className="display h2" style={{ margin: '56px 0 12px' }}>Todos los pilotos de la historia</h2>
           <div className="table-scroll reveal">
             <table className="tower">
               <thead><tr><th scope="col">Piloto</th><th scope="col" className="num">Títulos</th><th scope="col" className="num hide-sm">Temporadas</th><th scope="col" className="num">Victorias</th><th scope="col" className="num hide-sm">Podios</th><th scope="col" className="num">Puntos</th></tr></thead>
@@ -67,7 +67,7 @@ export default function Drivers() {
               </tbody>
             </table>
           </div>
-        )}
+        </>}
       </div>
     </>
   );

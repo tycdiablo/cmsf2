@@ -47,7 +47,7 @@ for k in (0, 1, 2):
     mats.append({'name': NAMES[k], 'pbrMetallicRoughness': MAT[k], 'doubleSided': True})
     prims_out.append({'attributes': {'POSITION': a, 'NORMAL': a + 1, 'TEXCOORD_0': a + 2}, 'indices': a + 3, 'material': len(mats) - 1})
 while len(buf) % 4: buf.append(0)
-gl = {'asset': {'version': '2.0', 'generator': "CM'S F1 (build_helmet.py)", 'copyright': 'Helmet Redbull - Max Verstappen, Maubian (Sketchfab), CC-BY-4.0'},
+gl = {'asset': {'version': '2.0', 'generator': "CM'S F2 (build_helmet.py)", 'copyright': 'Helmet Redbull - Max Verstappen, Maubian (Sketchfab), CC-BY-4.0'},
       'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'name': 'helmet', 'mesh': 0}], 'meshes': [{'name': 'helmet', 'primitives': prims_out}],
       'materials': mats, 'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': len(buf)}]}
 js = json.dumps(gl, separators=(',', ':')).encode()
@@ -71,7 +71,7 @@ def draw(lines):
         except Exception: font = small = ImageFont.load_default()
         dr.text((60, 1640), 'Mitad de ARRIBA de la imagen:', fill=(255, 210, 0), font=small); dr.text((60, 1675), 'lado DERECHO del casco', fill=(255, 210, 0), font=font)
         dr.text((60, 1760), 'Mitad de ABAJO de la imagen:', fill=(255, 210, 0), font=small); dr.text((60, 1795), 'lado IZQUIERDO del casco', fill=(255, 210, 0), font=font)
-        dr.text((60, 1880), "CM'S F1 · Plantilla del casco · blanco = se pinta", fill=(220, 220, 228), font=small)
+        dr.text((60, 1880), "CM'S F2 · Plantilla del casco · blanco = se pinta", fill=(220, 220, 228), font=small)
     return img
 draw(True).save(os.path.join(OUT, 'plantilla-casco.png')); draw(False).save(os.path.join(OUT, 'casco-base.png'))
 print('plantillas listas')

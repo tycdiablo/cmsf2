@@ -26,8 +26,8 @@ export function Lights({ t }) {
 }
 
 function useAutoPref() {
-  const [on, setOn] = useState(() => { try { return localStorage.getItem('cmsf1-previa-auto') !== '0'; } catch { return true; } });
-  return [on, (v) => { setOn(v); try { localStorage.setItem('cmsf1-previa-auto', v ? '1' : '0'); } catch { /* sin storage */ } }];
+  const [on, setOn] = useState(() => { try { return localStorage.getItem('cmsf2-previa-auto') !== '0'; } catch { return true; } });
+  return [on, (v) => { setOn(v); try { localStorage.setItem('cmsf2-previa-auto', v ? '1' : '0'); } catch { /* sin storage */ } }];
 }
 
 /**

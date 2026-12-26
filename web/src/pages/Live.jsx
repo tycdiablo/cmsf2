@@ -53,12 +53,12 @@ function useNow(offset, fps) {
 
 function useFollow() {
   const [follow, setFollow] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('cmsf1-follow') ?? '[]'); } catch { return []; }
+    try { return JSON.parse(localStorage.getItem('cmsf2-follow') ?? '[]'); } catch { return []; }
   });
   const toggle = (teamId) => {
     const next = follow.includes(teamId) ? follow.filter((x) => x !== teamId) : [...follow, teamId];
     setFollow(next);
-    try { localStorage.setItem('cmsf1-follow', JSON.stringify(next)); } catch { /* sin storage */ }
+    try { localStorage.setItem('cmsf2-follow', JSON.stringify(next)); } catch { /* sin storage */ }
   };
   return [follow, toggle];
 }
@@ -80,8 +80,8 @@ const MAP2D_OPTS = [
   ['gapGraph', 'Gráfico de diferencias (abajo del mapa)', false], ['compare', 'Comparar dos autos (abajo del mapa)', false],
 ];
 function useMap2dPrefs() {
-  const [p, setP] = useState(() => { try { return { ...Object.fromEntries(MAP2D_OPTS.map(([k, , d]) => [k, d])), ...JSON.parse(localStorage.getItem('cmsf1-2d-prefs') ?? '{}') }; } catch { return Object.fromEntries(MAP2D_OPTS.map(([k, , d]) => [k, d])); } });
-  const set = (k, v) => setP((o) => { const n = { ...o, [k]: v }; try { localStorage.setItem('cmsf1-2d-prefs', JSON.stringify(n)); } catch { /* sin storage */ } return n; });
+  const [p, setP] = useState(() => { try { return { ...Object.fromEntries(MAP2D_OPTS.map(([k, , d]) => [k, d])), ...JSON.parse(localStorage.getItem('cmsf2-2d-prefs') ?? '{}') }; } catch { return Object.fromEntries(MAP2D_OPTS.map(([k, , d]) => [k, d])); } });
+  const set = (k, v) => setP((o) => { const n = { ...o, [k]: v }; try { localStorage.setItem('cmsf2-2d-prefs', JSON.stringify(n)); } catch { /* sin storage */ } return n; });
   return [p, set];
 }
 const TYRE_RING = { S: '#ef4444', M: '#facc15', H: '#f8fafc', I: '#22c55e', W: '#38bdf8' };
@@ -382,7 +382,7 @@ function RaceLive() {
 
   // Motor en vivo: el mapa usa dónde está cada auto ahora (no sólo vueltas ya terminadas)
   const livePos = useLivePositions(sim, phase === 'live');
-  // Torre: en vivo, orden y diferencias por líneas de cronometraje (como en la F1); después, por vueltas completas
+  // Torre: en vivo, orden y diferencias por líneas de cronometraje (como en la F2); después, por vueltas completas
   const towerRows = useMemo(() => {
     if (!sim) return [];
     const states = carStates(byDriver, phase === 'post' ? Infinity : simT, gridIds);
@@ -480,7 +480,7 @@ function RaceLive() {
 
   const [copied, setCopied] = useState('');
   const title = sim?.races?.name ?? '';
-  const lastCopyKey = sim ? `cmsf1-copy-${sim.id}` : '';
+  const lastCopyKey = sim ? `cmsf2-copy-${sim.id}` : '';
   const finalText = phase === 'post' && sim && b && extra.data?.results?.length ? finalSummary({
     race: sim.races, results: [...extra.data.results].sort((x, y) => (x.position ?? 99) - (y.position ?? 99)),
     driver: Object.fromEntries(Object.values(info).map((d) => [d.id, d])), team: b.team,
@@ -590,7 +590,7 @@ function RaceLive() {
               <div className="map2d-extras">
                 {map2d.weatherStrip && <WeatherStrip weather={feed.weather} lap={leaderLap} total={total} />}
                 <div className="btn-row" style={{ margin: '8px 0' }}>
-                  <button type="button" className="btn small ghost" onClick={() => shareMapPng(map2dSvg.current, `${sim.races?.name ?? "CM'S F1"} · vuelta ${Math.min(leaderLap, total)}`)}>📷 Compartir el mapa</button>
+                  <button type="button" className="btn small ghost" onClick={() => shareMapPng(map2dSvg.current, `${sim.races?.name ?? "CM'S F2"} · vuelta ${Math.min(leaderLap, total)}`)}>📷 Compartir el mapa</button>
                   {phase === 'post' && <button type="button" className="btn small ghost" disabled={gifBusy} onClick={async () => { setGifBusy(true); try { await lastLapGif({ track: trackFor(circuit), byDriver, info, title: sim.races?.name }); } finally { setGifBusy(false); } }}>{gifBusy ? 'Armando el GIF…' : '🎞️ GIF de la última vuelta'}</button>}
                 </div>
                 {map2d.bestSectors && <BestSectors track={trackFor(circuit)} byDriver={byDriver} info={info} />}

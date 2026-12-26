@@ -164,7 +164,7 @@ begin
   select rs.id, rs.race_id, rs.session::text as session, ra.season_id, ra.round, se.hidden, se.source into s
   from public.race_sims rs join public.races ra on ra.id = rs.race_id join public.seasons se on se.id = ra.season_id
   where rs.id = p_sim;
-  if s.id is null or s.hidden or s.source <> 'cmsf1' then return; end if;
+  if s.id is null or s.hidden or s.source <> 'cmsf2' then return; end if;
 
   perform private.make_repair_reports(p_sim);
 
@@ -242,7 +242,7 @@ end $function$;
 do $$
 declare s smallint; t0 timestamptz; e record; d record; x record; sim record; k text;
 begin
-  select id into s from public.seasons where source = 'cmsf1' and not hidden order by id desc limit 1;
+  select id into s from public.seasons where source = 'cmsf2' and not hidden order by id desc limit 1;
   if exists (select 1 from public.pu_units where season_id = s) then return; end if;
   select min(rs.starts_at) - interval '1 day' into t0 from public.race_sims rs join public.races r on r.id = rs.race_id where r.season_id = s;
   t0 := coalesce(t0, now());

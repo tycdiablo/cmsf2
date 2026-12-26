@@ -15,9 +15,9 @@ begin
   update private.live_kick_guard set kicked_at = clock_timestamp()
     where kicked_at is null or kicked_at < clock_timestamp() - interval '12 seconds' or kicked_at < v_last;
   if not found then return; end if;
-  select decrypted_secret into v_secret from vault.decrypted_secrets where name = 'cmsf1_cron_secret';
+  select decrypted_secret into v_secret from vault.decrypted_secrets where name = 'cmsf2_cron_secret';
   perform net.http_post(
-    url := 'https://ksbhhczhjxorextqynjc.supabase.co/functions/v1/live-tick',
+    url := 'https://irhcbafjxzlmvxzjebpc.supabase.co/functions/v1/live-tick',
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', v_secret),
     body := '{}'::jsonb, timeout_milliseconds := 20000);
 end $$;

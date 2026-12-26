@@ -68,13 +68,13 @@ begin
   if v.role = 'jefe' and exists (select 1 from public.profiles p where p.team_id = v_team and p.role = 'jefe' and p.id <> auth.uid()) then
     raise exception 'Ese equipo ya tiene jefe.';
   end if;
-  perform set_config('cmsf1.redeem', '1', true);
+  perform set_config('cmsf2.redeem', '1', true);
   update public.profiles set
     role = case when me.role = 'admin' then 'admin'::public.user_role else v.role end,  -- un admin no pierde su rol
     team_id = coalesce(v_team, team_id),
     driver_id = coalesce(v.driver_id, driver_id)
   where id = auth.uid();
-  perform set_config('cmsf1.redeem', '', true);
+  perform set_config('cmsf2.redeem', '', true);
   update public.invites set used_by = auth.uid(), used_at = now(), team_id = v_team where code = v.code;
   return (select t.name from public.teams t where t.id = v_team);
 end $function$;

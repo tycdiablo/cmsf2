@@ -74,4 +74,4 @@ begin
 end $$;
 revoke all on function private.ai_boss_tick() from public, anon, authenticated;
 
-select cron.schedule('cmsf1-ai-boss', '*/20 * * * *', $$select private.ai_boss_tick()$$);
+select cron.schedule('cmsf2-ai-boss', '*/20 * * * *', $$select private.ai_boss_tick()$$);

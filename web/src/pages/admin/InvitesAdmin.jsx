@@ -24,7 +24,7 @@ export default function InvitesAdmin() {
     if (code) { setLast({ code, name: f.name }); setF({ ...f, name: '', driver: '', note: '' }); list.reload(); }
   };
   const del = async (code) => { if (confirm('¿Anular esta invitación?') && await s.run(() => supabase.from('invites').delete().eq('code', code), 'Anulada.')) list.reload(); };
-  const msgFor = (inv) => `Hola ${inv.name}! Tu código de CM'S F1 es *${inv.code}*. Entrá a ${location.origin}/cuenta: si no tenés cuenta, tocá *Crear cuenta* y ponelo ahí; si ya tenés, ingresá y ponelo en *Soy jefe de equipo*. Es de un solo uso: no lo compartas.`;
+  const msgFor = (inv) => `Hola ${inv.name}! Tu código de CM'S F2 es *${inv.code}*. Entrá a ${location.origin}/cuenta: si no tenés cuenta, tocá *Crear cuenta* y ponelo ahí; si ya tenés, ingresá y ponelo en *Soy jefe de equipo*. Es de un solo uso: no lo compartas.`;
   const copy = (t) => navigator.clipboard?.writeText(t).then(() => s.setMsg({ t: 'Copiado.' }));
 
   return (

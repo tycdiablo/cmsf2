@@ -8,7 +8,7 @@ import { initState, advance, replay, outputHash, commitHash, ENGINE_VERSION, wea
 import * as rt from './rt.js';
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
-// Motor paso a paso (cmsf1-rt): el azar se sortea en el momento y no se guarda ninguna semilla de la carrera. `plan_seed` sólo fija
+// Motor paso a paso (cmsf2-rt): el azar se sortea en el momento y no se guarda ninguna semilla de la carrera. `plan_seed` sólo fija
 // el pronóstico inicial y el plan del automático, para que sean los mismos que ya se vieron antes de largar.
 const isRt = (input: any) => input?.engine === rt.ENGINE_VERSION;
 const rtInput = (L: any) => ({ ...L.input, plan_seed: L.seed });
@@ -82,11 +82,11 @@ Deno.serve(async (req) => {
     for (const { sim_id } of pend ?? []) {
       const { data: L } = await admin.rpc('live_load', { p_sim: sim_id });
       if (L?.input && L.seed && isRt(L.input)) {
-        if (!L.state) await admin.rpc('live_update_radar', { p_sim: sim_id, p_plan: rt.radar(rt.initState(rtInput(L)), L.input), p_base: Math.round(Number(L.input.circuit?.base_lap_ms) || 90000) });
+        if (!L.state) await admin.rpc('live_update_radar', { p_sim: sim_id, p_plan: rt.radar(rt.initState(rtInput(L)), L.input), p_base: Math.round(Number(L.input.circuit?.base_lap_ms) || 103000) });
         continue;
       }
       if (!L?.input || !L.seed || L.input?.engine !== ENGINE_VERSION) continue;
-      await admin.rpc('live_save_forecast', { p_sim: sim_id, p_plan: weatherPlan(L.input, L.seed), p_base: Math.round(Number(L.input.circuit?.base_lap_ms) || 90000) });
+      await admin.rpc('live_save_forecast', { p_sim: sim_id, p_plan: weatherPlan(L.input, L.seed), p_base: Math.round(Number(L.input.circuit?.base_lap_ms) || 103000) });
     }
   } catch { /* el radar no frena la transmisión */ }
 
@@ -166,7 +166,7 @@ Deno.serve(async (req) => {
       }
       const { data: r, error: e2 } = await admin.rpc('live_commit', { p: payload });
       if (e2) throw new Error(e2.message);
-      if (r === 'ok' && step && !state.done && Math.floor(horizon / 30000) !== Math.floor(Number(L.horizon_ms) / 30000)) await admin.rpc('live_update_radar', { p_sim: sim_id, p_plan: rt.radar(state, L.input), p_base: Math.round(Number(L.input.circuit?.base_lap_ms) || 90000) });
+      if (r === 'ok' && step && !state.done && Math.floor(horizon / 30000) !== Math.floor(Number(L.horizon_ms) / 30000)) await admin.rpc('live_update_radar', { p_sim: sim_id, p_plan: rt.radar(state, L.input), p_base: Math.round(Number(L.input.circuit?.base_lap_ms) || 103000) });
       let cast: unknown = null, wall: unknown = null;
       if (r === 'ok') {
         try {

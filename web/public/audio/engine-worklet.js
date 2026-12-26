@@ -79,4 +79,4 @@ class EngineProc extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('cmsf1-engine', EngineProc);
+registerProcessor('cmsf2-engine', EngineProc);

@@ -38,7 +38,7 @@ export function buildText(title, items) {
     if (e.radio) return `📻 _${e.radio}: "${e.text}"_`;
     return `*V${e.lap}* · ${e.text}`;
   });
-  return [`🏎️ *CM'S F1 · ${title}*`, '', ...body].join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return [`🏎️ *CM'S F2 · ${title}*`, '', ...body].join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 export function waLink(text) {

@@ -125,7 +125,7 @@ function wall(P, T, off0, h, color, L) {
 const SOFTEN = { suaves: 0.45, normal: 0.3, real: 0 };
 export const ONB_DEFAULT = { x: 0, y: 1.2, z: -0.26, tilt: 20, fov: 62 };
 
-const PREF_KEY = 'cmsf1-3d-prefs';
+const PREF_KEY = 'cmsf2-3d-prefs';
 export const DEFAULT_PREFS = {
   tower: true, towerGap: 'int', sector: true, halo: true, dial: true, fastest: true, radio: true, plate: true, rc: true, battle: true, pit: true, start: true, lights: true, tyres: true, victory: true,
   quality: 'auto', trees: true, shake: true, director: 'normal', voices: 4, doppler: true, labels: 'apellido', towerNames: 'codigo', towerRows: 22, towerWidth: 202, layout: {}, showBar: true, miniBtn: true, v: 2,
@@ -198,13 +198,13 @@ export default function Map3D({ track, circuitSlug, lengthKm, baseLapMs, split, 
   const huds = useRef(null);
   const rendererRef = useRef(null);
   // Minimapa 2D: visible por defecto abajo a la derecha; se puede arrastrar, anclar a una esquina u ocultar (se recuerda)
-  const [mini, setMini] = useState(() => { const small = typeof window !== 'undefined' && window.innerWidth < 700; try { return { hidden: small, mode: 'br', x: null, y: null, ...JSON.parse(localStorage.getItem('cmsf1-minimap') ?? '{}') }; } catch { return { hidden: small, mode: 'br', x: null, y: null }; } });
+  const [mini, setMini] = useState(() => { const small = typeof window !== 'undefined' && window.innerWidth < 700; try { return { hidden: small, mode: 'br', x: null, y: null, ...JSON.parse(localStorage.getItem('cmsf2-minimap') ?? '{}') }; } catch { return { hidden: small, mode: 'br', x: null, y: null }; } });
   const miniRef = useRef(mini);
   miniRef.current = mini;
   const miniDots = useRef(new Map());
   const miniPath = useRef(null);
   const miniLen = useRef(0);
-  const saveMini = (n) => { setMini(n); try { localStorage.setItem('cmsf1-minimap', JSON.stringify(n)); } catch { /* sin storage */ } };
+  const saveMini = (n) => { setMini(n); try { localStorage.setItem('cmsf2-minimap', JSON.stringify(n)); } catch { /* sin storage */ } };
   const miniTrack = track?.d ? track : trackFor({ slug: circuitSlug });
   const miniStyle = mini.x != null && mini.y != null
     ? { left: mini.x, top: mini.y }
@@ -224,7 +224,7 @@ export default function Map3D({ track, circuitSlug, lengthKm, baseLapMs, split, 
     const up = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
-      try { localStorage.setItem('cmsf1-minimap', JSON.stringify(miniRef.current)); } catch { /* sin storage */ }
+      try { localStorage.setItem('cmsf2-minimap', JSON.stringify(miniRef.current)); } catch { /* sin storage */ }
     };
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
@@ -1419,7 +1419,7 @@ export default function Map3D({ track, circuitSlug, lengthKm, baseLapMs, split, 
         box.current?.classList.toggle('cam-onboard', camMode === 'onboard');
         if (hudName.current) {
           hudName.current.textContent = camMode === 'overview' ? 'VISTA GENERAL' : d ? `${posOf[target] ? `P${posOf[target]}  ` : ''}${d.name.toUpperCase()}` : '';
-          hudName.current.parentElement.style.setProperty('--team', d?.color ?? '#e10600');
+          hudName.current.parentElement.style.setProperty('--team', d?.color ?? '#007ac9');
         }
         if (hudSub.current) {
           const kmh = me ? Math.round(me.spd * 3.6) : 0;
@@ -1580,7 +1580,7 @@ export default function Map3D({ track, circuitSlug, lengthKm, baseLapMs, split, 
       </div>
       <p className="faint" style={{ fontSize: '0.78rem', margin: '6px 0 0' }}>
         Tocá la etiqueta de un auto para seguirlo. En la vista general arrastrá para girar y usá la rueda para acercar.
-        Modelo 3D del auto: «<a href="https://sketchfab.com/3d-models/am26-f1-25f1-2026-dlc-cbb8d4752e6d42b98b5a3eb23e4831a4" target="_blank" rel="noreferrer">AM26 - F1 25/F1 2026 DLC</a>» (Sketchfab, DeX), con las liveries de CM'S F1. HUD de transmisión: Chromatic Studios - Gael Graff (Chromatic Studios / TyC Real).
+        Modelo 3D del auto: «<a href="https://sketchfab.com/3d-models/am26-f1-25f1-2026-dlc-cbb8d4752e6d42b98b5a3eb23e4831a4" target="_blank" rel="noreferrer">AM26 - F1 25/F1 2026 DLC</a>» (Sketchfab, DeX), con las liveries de CM'S F2. HUD de transmisión: Chromatic Studios - Gael Graff (Chromatic Studios / TyC Real).
         {' '}Safety Car: «<a href="https://sketchfab.com/3d-models/2021-aston-martin-vantage-f1-safety-car-7536711b006a425ba1125931c3fde75d" target="_blank" rel="noreferrer">2021 Aston Martin Vantage F1 Safety Car</a>» (kevin, Sketchfab, CC BY 4.0), sin logos.
         {circ?.credit && <> Circuito: «<a href={circ.credit.url} target="_blank" rel="noreferrer">{circ.credit.title}</a>» ({circ.credit.author ? `${circ.credit.author}, ` : ''}{circ.credit.site}{circ.credit.license ? `, ${circ.credit.license}` : ''}).</>}
       </p>

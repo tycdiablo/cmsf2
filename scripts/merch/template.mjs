@@ -80,6 +80,6 @@ for (const [i, s] of (PANELS[label] ? [] : await islands(src)).entries()) {
 }
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${N}" height="${N}"><rect width="100%" height="100%" fill="#c9ccd2"/>
 ${sil}<path d="${PANELS[label] ? '' : paths}" fill="#ffffff" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>
-${labels}<text x="24" y="${N - 24}" font-family="sans-serif" font-size="34" fill="#6b7280">CM'S F1 · plantilla ${label} · pintá sobre las piezas blancas (borrá los nombres) · izquierda/derecha = de quien la lleva puesta${PANELS[label] ? ' · cada panel es la prenda vista de ese lado' : ''}</text></svg>`;
+${labels}<text x="24" y="${N - 24}" font-family="sans-serif" font-size="34" fill="#6b7280">CM'S F2 · plantilla ${label} · pintá sobre las piezas blancas (borrá los nombres) · izquierda/derecha = de quien la lleva puesta${PANELS[label] ? ' · cada panel es la prenda vista de ese lado' : ''}</text></svg>`;
 await sharp(Buffer.from(svg), { unlimited: true }).png({ compressionLevel: 9, palette: true, colors: 4, dither: 0 }).toFile(out);
 console.log(out.split('/').pop(), 'uv', minU.toFixed(2), maxU.toFixed(2), minV.toFixed(2), maxV.toFixed(2));

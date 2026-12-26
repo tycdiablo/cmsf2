@@ -1,9 +1,3 @@
--- Ajuste de valoraciones y atributos definido por los admins (18/12), sobre lo aprobado en el recálculo (mig 122):
--- Diablo 93, Real 91, Pancho 91, Meme Fútbol 90, Medinazo 89, Boca Locura Mundial 85, Pou Soviético 84; el resto igual.
--- Atributos: los que cambian de valoración mueven todos sus atributos lo mismo (siguen centrados); además se corrigen
--- los casos mal medidos del recálculo (mig 123) y se ajustan algunos según las carreras (rendimiento contra lo esperado
--- de su auto). Queda como propuesta 'ajuste' en Panel → Valoraciones: se aplica cuando un admin la aprueba.
-
 -- 'ajuste' se aplica igual que 'recalculo' (valores finales). En el registro va como 'ajuste_admins' para no pisar el del recálculo.
 create or replace function public.review_rating_proposal(p_id bigint, p_status text)
 returns void language plpgsql security definer set search_path = '' as $$
@@ -70,44 +64,4 @@ begin
   update public.rating_proposals set status = p_status, reviewed_by_name = private.actor_name(), reviewed_at = now() where id = p_id;
 end $$;
 
--- La propuesta (se calcula sobre los atributos de hoy)
-do $$
-declare
-  spec jsonb := '[
-    {"id":28,"r":93,"s":0,"adj":{"qualy":-1},"why":"Valoración 93, sin cambio. Clasificación −1: contra lo esperado de su auto largó en promedio 3,8 puestos atrás (P16 en Japón)."},
-    {"id":32,"r":91,"s":-1,"adj":{"overtaking":-1,"pace":-1},"why":"Valoración 92 → 91: todos los atributos −1. Adelantamientos −1: el +1 del bloque 1 se había dado con saldo total de pasadas negativo (−5). Ritmo −1: terminó en promedio 3,3 puestos atrás de lo esperado para su auto."},
-    {"id":31,"r":91,"s":-1,"adj":{},"why":"Valoración 92 → 91: todos los atributos −1."},
-    {"id":19,"r":90,"s":1,"adj":{},"why":"Valoración 89 → 90: todos los atributos +1."},
-    {"id":18,"r":89,"s":-1,"adj":{},"why":"Valoración 90 → 89: todos los atributos −1."},
-    {"id":3,"r":85,"s":-4,"adj":{},"why":"Valoración 89 → 85: todos los atributos −4."},
-    {"id":22,"r":84,"s":2,"adj":{"pace":1},"why":"Valoración 82 → 84: todos los atributos +2. Ritmo +1: terminó en promedio 2,2 puestos arriba de lo esperado para su auto (3 podios)."},
-    {"id":30,"r":null,"s":0,"adj":{"wet":-1},"why":"Lluvia −1: el +1 del recálculo se midió en la vuelta del cambio de gomas de Little Saint James (dato mal tomado)."},
-    {"id":29,"r":null,"s":0,"adj":{"overtaking":-1},"why":"Adelantamientos −1: el +1 del bloque 2 se había dado con saldo total de pasadas negativo (−1)."},
-    {"id":39,"r":null,"s":0,"adj":{"overtaking":1},"why":"Adelantamientos +1: el −1 del bloque 2 se había dado con saldo total de pasadas en 0."},
-    {"id":65,"r":null,"s":0,"adj":{"overtaking":1},"why":"Adelantamientos +1: el −1 del bloque 2 se había dado con saldo total de pasadas positivo (+1)."},
-    {"id":52,"r":null,"s":-10,"adj":{},"why":"Atributos −10: estaban unos 13 puntos por encima de su valoración (70) y en la simulación lo hacían rendir como un 75. Esta temporada va 16º, con promedio P13 y un accidente en Japón; quedan cerca de su valoración."}
-  ]';
-  it jsonb; d record; a jsonb; k text; items jsonb := '[]';
-begin
-  if exists (select 1 from public.rating_proposals where kind = 'ajuste' and status = 'pendiente') then return; end if;
-  for it in select * from jsonb_array_elements(spec) loop
-    select id, rating, coalesce(rating_exact, rating) ex, coalesce(attrs, '{}'::jsonb) attrs into d from public.drivers where id = (it->>'id')::int;
-    a := d.attrs;
-    for k in select jsonb_object_keys(a) loop
-      if jsonb_typeof(a -> k) = 'number' then
-        a := jsonb_set(a, array[k], to_jsonb(greatest(1, least(99, (a ->> k)::numeric::int + (it->>'s')::int + coalesce((it->'adj'->>k)::int, 0)))));
-      end if;
-    end loop;
-    items := items || jsonb_build_object('driver_id', d.id, 'now', d.rating, 'now_exact', d.ex, 'a_now', d.attrs,
-      'final', coalesce((it->>'r')::numeric, d.ex), 'a_final', a, 'summary', it->>'why');
-  end loop;
-  insert into public.rating_proposals (season_id, race_id, session, proposals, created_by_name, kind, summary)
-  values (3, 66, 'carrera', items, 'TyC Diablo (cargado por Claude)', 'ajuste',
-    'Ajuste de los admins sobre el recálculo: Diablo 93, Real 91, Pancho 91, Meme Fútbol 90, Medinazo 89, Boca Locura Mundial 85, Pou Soviético 84; el resto igual. Atributos ajustados según las carreras.');
-end $$;
-
--- Después, a pedido del usuario, la propuesta pendiente se actualizó en la base para sumar al resto de los pilotos con la
--- tabla de "valoración por temporada" (arranque + esta temporada, promedio de resultados y rendimiento contra el auto):
--- Nachoklz 86, Mufasa 86, Cartero 79, Armenioneta 70, Micho 69, Merentielismo 68, Shitposting 68, Careta 68,
--- Chat GPT 65, Gemini 65, Futbolero 64, Fuego 63, Mundo Cuervo 62, Hinchada 62, Porro 61. Los atributos se mueven lo
--- mismo que la valoración, más las correcciones de arriba (Careta: −10 extra).
+-- (La propuesta con los pilotos de la F1 no va en la base de la F2.)

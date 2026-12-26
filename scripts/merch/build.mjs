@@ -54,7 +54,7 @@ const cx = (b.min[0] + b.max[0]) / 2, cz = (b.min[2] + b.max[2]) / 2;
 const M = mat4.create(); mat4.rotateY(M, M, Number(rotY) * Math.PI / 180); mat4.scale(M, M, [s, s, s]); mat4.translate(M, M, [-cx, -b.min[1], -cz]);
 for (const mesh of root.listMeshes()) transformMesh(mesh, M);
 await doc.transform(prune({ keepAttributes: true }));
-root.getAsset().extras = { title, author, license: 'CC-BY-4.0', source: url, note: 'Adaptado para CM\'S F1: sin el diseño original; colores y logos los pone cada equipo.' };
+root.getAsset().extras = { title, author, license: 'CC-BY-4.0', source: url, note: 'Adaptado para CM\'S F2: sin el diseño original; colores y logos los pone cada equipo.' };
 await io.write(out, doc);
 let tris = 0; for (const mesh of root.listMeshes()) for (const p of mesh.listPrimitives()) tris += p.getIndices().getCount() / 3;
 const nb = getBounds(root.listScenes()[0]);

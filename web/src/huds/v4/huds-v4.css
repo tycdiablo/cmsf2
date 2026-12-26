@@ -26,7 +26,7 @@
   padding: 10px 14px 12px;
   background: linear-gradient(180deg, rgba(17, 20, 28, 0.96) 0%, rgba(8, 10, 15, 0.98) 100%);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  border-top: 3px solid #e10600;
+  border-top: 3px solid #007ac9;
   border-radius: 6px;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
 }
@@ -141,7 +141,7 @@
 .f1-tp-top-stripe {
   height: 2.5px;
   width: 100%;
-  background: #e10600;
+  background: #007ac9;
 }
 .f1-tp-title {
   display: flex;
@@ -368,7 +368,7 @@
 }
 .f1-victory-card {
   position: relative;
-  --victory-team-color: #e10600;
+  --victory-team-color: #007ac9;
   display: inline-flex;
   align-items: center;
   gap: 14px;
@@ -1259,7 +1259,7 @@
 .f1-tp-top-stripe {
   height: 2.5px;
   width: 100%;
-  background: #e10600;
+  background: #007ac9;
 }
 .f1-tp-title {
   display: flex;
@@ -1448,7 +1448,7 @@
   padding: 10px 14px 12px;
   background: linear-gradient(180deg, rgba(17, 20, 28, 0.96) 0%, rgba(8, 10, 15, 0.98) 100%);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  border-top: 3px solid #e10600;
+  border-top: 3px solid #007ac9;
   border-radius: 6px;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
 }
@@ -1512,7 +1512,7 @@
 }
 .f1-victory-card {
   position: relative;
-  --victory-team-color: #e10600;
+  --victory-team-color: #007ac9;
   display: inline-flex;
   align-items: center;
   gap: 14px;

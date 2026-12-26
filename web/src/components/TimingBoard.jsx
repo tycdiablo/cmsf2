@@ -101,7 +101,7 @@ export default function TimingBoard({ order, info, laps, sec, t, isRace, cars, p
         lastCls: last?.lap_ms && !last.deleted ? (last.lap_ms <= sessBest ? 'purple' : last.lap_ms < prevBest ? 'green' : '') : last?.deleted ? 'deleted' : '',
         bestCls: Number.isFinite(shownBest) && shownBest === sessBest ? 'purple' : '',
         secCls: lastSecs ? lastSecs.map((v, k) => (last.deleted ? '' : sectorClass(v, sessSec[k], pbSec[k]) || 'yellow')) : [],
-        // En vivo: diferencias de cronometraje por líneas (como en la F1); si no, las de la última vuelta
+        // En vivo: diferencias de cronometraje por líneas (como en la F2); si no, las de la última vuelta
         gap: isRace ? (dnf ? null : timing?.get(id)?.gapMs ?? last?.gap_ms ?? null) : sess ? sess.get(id)?.gapMs ?? null : Number.isFinite(best) && top != null ? best - top : null,
         int: isRace ? (dnf ? null : (timing?.get(id)?.intMs ?? liveInt?.[id] ?? last?.int_ms ?? null)) : null,
         // Doblados: vueltas de diferencia con el líder y con el auto de adelante (por lo que recorrió cada uno)

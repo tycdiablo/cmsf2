@@ -49,7 +49,7 @@ export function globo(R, d) {
   const drum = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 4.2, 64, 1, true), new THREE.MeshBasicMaterial({ map: wt, side: THREE.BackSide, transparent: true })); drum.position.y = 0.55; drum.renderOrder = -3; scene.add(drum);
 
   // Regiones: chinches, líneas y cartel con la lista de fechas
-  const pinTex = sprite((c, w) => { c.beginPath(); c.arc(w / 2, w / 2, w * 0.46, 0, 7); c.fillStyle = '#e8120b'; c.fill(); c.beginPath(); c.arc(w / 2, w / 2, w * 0.33, 0, 7); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.arc(w / 2, w / 2, w * 0.17, 0, 7); c.fillStyle = '#e8120b'; c.fill(); }, 0.05, 64).material;
+  const pinTex = sprite((c, w) => { c.beginPath(); c.arc(w / 2, w / 2, w * 0.46, 0, 7); c.fillStyle = '#0090ff'; c.fill(); c.beginPath(); c.arc(w / 2, w / 2, w * 0.33, 0, 7); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.arc(w / 2, w / 2, w * 0.17, 0, 7); c.fillStyle = '#0090ff'; c.fill(); }, 0.05, 64).material;
   const by = {}; for (const c of d.calendar) if (c.at) (by[region(c.at)] ??= []).push(c);
   const home = region(d.at), order = ['asia', 'medio', 'europa', 'america'].filter((k) => by[k]?.length);
   // La región de la sede va última, así el globo casi no tiene que volver

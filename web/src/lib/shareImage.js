@@ -3,7 +3,7 @@
 // spec = {
 //   title: 'Mar del Plata', subtitle: 'Carrera · Temporada 4', note: 'Vuelta rápida: …' (opcional),
 //   columns: ['Tiempo', 'Pts'] (títulos de las columnas de la derecha, opcional),
-//   rows: [{ pos: '1', name: 'Meme Fútbol', team: 'Speed Pasión', color: '#e10600', values: ['1:02:15.705', '25'], dim: false }],
+//   rows: [{ pos: '1', name: 'Meme Fútbol', team: 'Speed Pasión', color: '#007ac9', values: ['1:02:15.705', '25'], dim: false }],
 //   file: 'mar-del-plata-carrera' (nombre del archivo, sin extensión)
 // }
 
@@ -43,13 +43,13 @@ export async function resultsImage(spec) {
 
   // Fondo y franjas
   ctx.fillStyle = '#15151e'; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#e10600'; ctx.fillRect(0, 0, W, 14);
+  ctx.fillStyle = '#007ac9'; ctx.fillRect(0, 0, W, 14);
   ctx.fillRect(0, H - 8, W, 8);
 
   // Encabezado
-  ctx.fillStyle = '#e10600';
+  ctx.fillStyle = '#007ac9';
   ctx.font = `800 30px ${display}`;
-  ctx.fillText("CM'S F1", PAD, 82);
+  ctx.fillText("CM'S F2", PAD, 82);
   ctx.fillStyle = '#ffffff';
   ctx.font = `800 64px ${display}`;
   ctx.fillText(fit(ctx, (spec.title ?? '').toUpperCase(), W - PAD * 2), PAD, 158);
@@ -112,7 +112,7 @@ export async function resultsImage(spec) {
     ctx.fillText(fit(ctx, spec.note, W - PAD * 2), PAD, fy); fy += 40;
   }
   ctx.fillStyle = '#6c6c82'; ctx.font = `500 20px ${body}`;
-  ctx.fillText(fit(ctx, spec.footer ?? 'cms-f1.netlify.app', W - PAD * 2), PAD, fy);
+  ctx.fillText(fit(ctx, spec.footer ?? 'cms-f2.netlify.app', W - PAD * 2), PAD, fy);
 
   return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error('No se pudo armar la imagen.'))), 'image/png'));
 }

@@ -67,7 +67,7 @@ export default function OrgAccounts() {
       <ErrorBox error={q.error || base.error} />
       <form className="panel pad form" onSubmit={create} style={{ marginBottom: 16 }}>
         <div className="form-row">
-          <div className="field"><label htmlFor="oa-name">Nombre visible</label><input id="oa-name" required maxLength={80} value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="Ej.: Prensa CM'S F1" /></div>
+          <div className="field"><label htmlFor="oa-name">Nombre visible</label><input id="oa-name" required maxLength={80} value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="Ej.: Prensa CM'S F2" /></div>
           <div className="field"><label htmlFor="oa-email">Email</label><input id="oa-email" required type="email" value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="cuenta@mail.com" /></div>
           <div className="field"><label htmlFor="oa-role">Rol</label>
             <select id="oa-role" value={form.role} onChange={(e) => set('role', e.target.value)}>

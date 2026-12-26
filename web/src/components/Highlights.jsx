@@ -49,7 +49,7 @@ export default function Highlights({ events, totalLaps, mmss, info, current, onP
           const on = current === e.seq;
           const who = (e.drivers ?? []).map((id) => info?.[id]?.name).filter(Boolean).slice(0, 2).join(' · ');
           return (
-            <li key={e.seq} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '6px 8px', borderRadius: 8, background: on ? 'rgba(225,6,0,.15)' : 'transparent', outline: on ? '1px solid var(--red, #e10600)' : 'none' }}>
+            <li key={e.seq} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '6px 8px', borderRadius: 8, background: on ? 'rgba(0,122,201,.15)' : 'transparent', outline: on ? '1px solid var(--red, #e10600)' : 'none' }}>
               <button type="button" className="btn small dark" onClick={() => onPlay(e)} aria-label={`Ver la repetición: ${name}${who ? `, ${who}` : ''}`}>▶</button>
               <span style={{ fontSize: '0.86rem' }}>
                 <strong>{ico} {name}</strong> <small className="faint">V{e.lap ?? '—'} · {mmss(e.t)}</small><br />

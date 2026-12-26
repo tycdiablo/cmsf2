@@ -160,7 +160,7 @@ create or replace function private.parts_tick()
 returns void language sql security definer set search_path = '' as $$
   update public.part_units set status = 'stock' where status = 'fabricando' and done_at <= now()
 $$;
-select cron.schedule('cmsf1-parts-tick', '*/5 * * * *', $$select private.parts_tick()$$);
+select cron.schedule('cmsf2-parts-tick', '*/5 * * * *', $$select private.parts_tick()$$);
 
 create or replace function public.part_make(p_catalog smallint, p_qty smallint default 1)
 returns void language plpgsql security definer set search_path = '' as $$
@@ -518,7 +518,7 @@ begin
   select rs.id, rs.race_id, rs.session::text as session, ra.season_id, se.hidden, se.source into s
   from public.race_sims rs join public.races ra on ra.id = rs.race_id join public.seasons se on se.id = ra.season_id
   where rs.id = p_sim;
-  if s.id is null or s.hidden or s.source <> 'cmsf1' or s.session not in ('carrera', 'sprint') then return; end if;
+  if s.id is null or s.hidden or s.source <> 'cmsf2' or s.session not in ('carrera', 'sprint') then return; end if;
 
   if private.flag('parts') then
     update public.part_units set condition = greatest(0, condition - case when s.session = 'carrera' then 20 else 8 end)

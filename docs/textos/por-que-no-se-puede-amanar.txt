@@ -1,6 +1,6 @@
-*¿Por qué CM'S F1 no se puede amañar?* 🏁
+*¿Por qué CM'S F2 no se puede amañar?* 🏁
 
-*Primero, qué es CM'S F1*
+*Primero, qué es CM'S F2*
 Es un campeonato de Fórmula 1 simulado entre community managers. Las carreras no se corren con un joystick: las corre un simulador en el servidor, con los pilotos, sus valoraciones y los autos que cada equipo fue desarrollando. Después se transmiten en vivo en la página, para todos al mismo tiempo.
 
 La pregunta lógica es: *¿y quién me asegura que un admin no toca el resultado?* Acá va la respuesta honesta.

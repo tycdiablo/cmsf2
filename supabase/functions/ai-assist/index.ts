@@ -22,7 +22,7 @@ const cors = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
-const SYSTEM = `Sos parte del equipo de CM'S F1, un campeonato simulado de Fórmula 1 entre community managers argentinos.
+const SYSTEM = `Sos parte del equipo de CM'S F2, un campeonato simulado de Fórmula 2 entre community managers argentinos.
 Escribís en español rioplatense (vos, tenés). No inventes hechos: usá sólo los datos que te paso.
 Las cifras de rendimiento de los autos y los atributos internos son secretos: no des números, como mucho tendencias.`;
 
@@ -170,7 +170,7 @@ Deno.serve(async (req) => {
       ]);
       const KEYS = ['front_wing', 'rear_wing', 'ride_height', 'suspension', 'differential', 'brake_bias', 'tyre_pressure', 'gearing'];
       const cur = Object.fromEntries(KEYS.map((k) => [k, Math.max(0, Math.min(100, Math.round(Number(body.current?.[k] ?? 50))))]));
-      const r = await gemini(`Sos el ingeniero de pista de un equipo de F1 simulada. Proponé un setup para ${drv?.name ?? 'el piloto'} en ${race?.name ?? 'la próxima carrera'}.
+      const r = await gemini(`Sos el ingeniero de pista de un equipo de F2 simulada. Proponé un setup para ${drv?.name ?? 'el piloto'} en ${race?.name ?? 'la próxima carrera'}.
 Cada parámetro va de 0 a 100 (50 = neutro):
 - front_wing / rear_wing: más alto = más carga y grip en curva, menos velocidad punta.
 - ride_height: más alto = más tolerante a pianos y baches (callejeros, lluvia), menos carga.
@@ -271,7 +271,7 @@ Datos de la carrera (JSON): ${JSON.stringify(hechos)}`,
 
     if (kind === 'sanction_advice') {
       const f = body.driver_id ? await driverFacts(admin, Number(body.driver_id)) : null;
-      const r = await gemini(`Sos un comisario deportivo. Con la descripción del incidente, proponé una sanción justa y proporcional, como en la Fórmula 1 real (advertencia, multa en millones, puntos de penalización, segundos, posiciones en carrera, posiciones en la grilla de la próxima carrera, puntos de superlicencia, descalificación o salida desde el pitlane). Los admins deciden: sos sólo una ayuda. Explicá el motivo en 1 o 2 oraciones.\n\nIncidente: ${body.incident}\nTipo: ${body.incident_type ?? 'sin especificar'}\nReincidencia / contexto del piloto: ${JSON.stringify(f)}`,
+      const r = await gemini(`Sos un comisario deportivo. Con la descripción del incidente, proponé una sanción justa y proporcional, como en la Fórmula 2 real (advertencia, multa en millones, puntos de penalización, segundos, posiciones en carrera, posiciones en la grilla de la próxima carrera, puntos de superlicencia, descalificación o salida desde el pitlane). Los admins deciden: sos sólo una ayuda. Explicá el motivo en 1 o 2 oraciones.\n\nIncidente: ${body.incident}\nTipo: ${body.incident_type ?? 'sin especificar'}\nReincidencia / contexto del piloto: ${JSON.stringify(f)}`,
         { type: 'OBJECT', properties: { kind: { type: 'STRING', enum: ['advertencia', 'multa', 'puntos', 'tiempo', 'posiciones_carrera', 'grilla', 'superlicencia', 'descalificacion', 'pitlane'] }, amount: { type: 'NUMBER' }, reason: { type: 'STRING' } }, required: ['kind', 'amount', 'reason'] }, 0.4);
       return json({ suggestion: r });
     }
@@ -294,7 +294,7 @@ Datos de la carrera (JSON): ${JSON.stringify(hechos)}`,
         title: String(r.title).slice(0, 140), dek: r.dek, body: paragraphs.join('\n\n'),
         team_id: body.team_id ?? null, status: 'pendiente', kind: 'manual', ai_generated: true,
         image_url: images[0] ?? null, images,
-        author_name: `Redacción CM'S F1 (IA) · pedido de ${prof?.display_name ?? 'admin'}`,
+        author_name: `Redacción CM'S F2 (IA) · pedido de ${prof?.display_name ?? 'admin'}`,
       }).select('id, slug').single();
       if (error) throw error;
       return json({ news, imageNote });

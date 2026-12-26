@@ -56,7 +56,7 @@ export default function SealedStrategy({ simId, driver, name = null, sprint = fa
     setBusy(false);
     if (error) { setMsg({ err: true, t: error.message }); return; }
     setMsg({ t: 'Paradas guardadas: el automático las cumple.' }); setStops(null); setOpen(false); load(true);
-    window.dispatchEvent(new Event('cmsf1-boss-refresh'));
+    window.dispatchEvent(new Event('cmsf2-boss-refresh'));
   };
 
   return (

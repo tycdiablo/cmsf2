@@ -72,7 +72,7 @@ export class EngineAudio {
   // ── Voz del AudioWorklet (la principal)
   workletVoice(i) {
     const c = this.ctx;
-    const node = new AudioWorkletNode(c, 'cmsf1-engine', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1] });
+    const node = new AudioWorkletNode(c, 'cmsf2-engine', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1] });
     node.parameters.get('seed').value = 1 + i * 37;
     const air = c.createBiquadFilter(); air.type = 'lowpass'; air.frequency.value = 16000; air.Q.value = 0.5; // aire: de lejos se pierden los agudos
     const out = c.createGain(); out.gain.value = 0;

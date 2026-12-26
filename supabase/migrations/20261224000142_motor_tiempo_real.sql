@@ -1,5 +1,5 @@
--- Motor en tiempo real paso a paso (cmsf1-rt/1): nada se decide antes de que pase.
--- No cambia ninguna sesión vieja. Se prende con el interruptor rt_engine; apagado, las sesiones nuevas usan cmsf1-sim/9.
+-- Motor en tiempo real paso a paso (cmsf2-rt/1): nada se decide antes de que pase.
+-- No cambia ninguna sesión vieja. Se prende con el interruptor rt_engine; apagado, las sesiones nuevas usan cmsf2-sim/9.
 
 insert into public.feature_flags (key, label, description, enabled)
 values ('rt_engine', 'Motor paso a paso (nada decidido antes)',
@@ -152,7 +152,7 @@ create trigger live_snapshot after update of state on private.live_state for eac
 create or replace function private.resume_to_snapshot() returns trigger language plpgsql security definer set search_path to '' as $$
 declare v int;
 begin
-  if (select engine_version from public.race_sims where id = new.from_sim) like 'cmsf1-rt/%' then
+  if (select engine_version from public.race_sims where id = new.from_sim) like 'cmsf2-rt/%' then
     select max(horizon_ms) into v from private.live_snapshots where sim_id = new.from_sim and horizon_ms <= new.cut_ms;
     if v is null then raise exception 'No hay un estado guardado de antes de ese momento: no se puede reanudar.'; end if;
     new.cut_ms := v;
@@ -168,7 +168,7 @@ returns jsonb language sql stable security definer set search_path to '' as $$
     'input', s.input - 'decisions', 'hidden', x.hidden - 'decisions',
     'decisions', coalesce((select jsonb_agg(jsonb_build_object('id', d.id, 't', d.t_ms, 'driver_id', d.driver_id, 'kind', d.kind, 'value', d.value) order by d.t_ms, d.id)
                            from private.live_decisions d where d.sim_id = s.id and d.t_ms <= r.cut_ms), '[]'))
-    || case when s.engine_version like 'cmsf1-rt/%' then jsonb_build_object(
+    || case when s.engine_version like 'cmsf2-rt/%' then jsonb_build_object(
       'state', (select n.state from private.live_snapshots n where n.sim_id = s.id and n.horizon_ms = r.cut_ms limit 1),
       'laps', coalesce((select jsonb_agg(to_jsonb(l) - 'sec_ms' || jsonb_build_object('secs', l.sec_ms)) from private.race_laps l where l.sim_id = s.id and l.total_ms <= r.cut_ms), '[]'),
       'events', coalesce((select jsonb_agg(to_jsonb(e) - 't_ms' || jsonb_build_object('t', e.t_ms) order by e.seq) from private.race_events e

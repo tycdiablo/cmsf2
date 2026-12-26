@@ -1,4 +1,4 @@
-// Pruebas del motor en tiempo real (cmsf1-sim/9).  Uso: node src/sim/live.test.mjs
+// Pruebas del motor en tiempo real (cmsf2-sim/9).  Uso: node src/sim/live.test.mjs
 import { initState, advance, replay, toOutput, outputHash, ENGINE_VERSION, fmtLap } from './live.js';
 
 const fail = (m) => { console.error('✗ ' + m); process.exit(1); };

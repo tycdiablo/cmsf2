@@ -6,13 +6,13 @@
 [build.environment]
   NODE_VERSION = "20"
   # Clave publicable: es pública por diseño (la protección real es RLS).
-  VITE_SUPABASE_URL = "https://ksbhhczhjxorextqynjc.supabase.co"
-  VITE_SUPABASE_KEY = "sb_publishable_RgHF1O1bF8y4jCyQ1-Yvng_pUOAS5P_"
+  VITE_SUPABASE_URL = "https://irhcbafjxzlmvxzjebpc.supabase.co"
+  VITE_SUPABASE_KEY = "sb_publishable_09xptxxej7EBQ0ACPEEzFw_c4FixQ1g"
 
 # Imágenes de Supabase Storage por el CDN de imágenes de Netlify (web/src/lib/img.js): las achica y las guarda,
 # así no se gasta la transferencia del plan gratis de Supabase.
 [images]
-  remote_images = ["https://ksbhhczhjxorextqynjc\\.supabase\\.co/storage/v1/object/public/.*"]
+  remote_images = ["https://irhcbafjxzlmvxzjebpc\\.supabase\\.co/storage/v1/object/public/.*"]
 
 [[headers]]
   for = "/assets/*"
@@ -25,27 +25,3 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "DENY"
-
-# Simulador (versión propia de LibreCorsa, ver simulador/LEEME.md): su página va aislada para compartir memoria con la física
-[[headers]]
-  for = "/simulador-juego/play"
-  [headers.values]
-    Cross-Origin-Opener-Policy = "same-origin"
-    Cross-Origin-Embedder-Policy = "require-corp"
-
-[[headers]]
-  for = "/simulador-juego/_next/static/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-    Cross-Origin-Embedder-Policy = "require-corp"
-    Cross-Origin-Resource-Policy = "same-origin"
-
-[[headers]]
-  for = "/simulador-juego/tracks/*"
-  [headers.values]
-    Cache-Control = "public, max-age=604800"
-
-[[headers]]
-  for = "/simulador-juego/cars/*"
-  [headers.values]
-    Cache-Control = "public, max-age=2592000"

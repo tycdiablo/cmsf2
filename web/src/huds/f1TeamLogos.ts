@@ -5,7 +5,7 @@
  * brand logo or any team crest with a single function call.
  */
 
-// CM'S F1: los equipos son los de la liga (se registran desde la base con registerHudTeams). No se incluyen los
+// CM'S F2: los equipos son los de la liga (se registran desde la base con registerHudTeams). No se incluyen los
 // escudos ni los colores de las escuderías reales.
 export type F1TeamId = string;
 
@@ -16,7 +16,7 @@ export interface F1TeamMeta {
   radioTextColor: string;
 }
 
-const DEFAULT_TEAM: F1TeamMeta = {id: 'liga', name: "CM'S F1", color: '#e10600', radioTextColor: '#ff7a73'};
+const DEFAULT_TEAM: F1TeamMeta = {id: 'liga', name: "CM'S F2", color: '#007ac9', radioTextColor: '#6cc4ff'};
 const teamRegistry: Record<string, F1TeamMeta> = {};
 /** Equipo por id; si no está registrado devuelve el genérico de la liga (también para F1_TEAMS.redbull, etc.). */
 export const F1_TEAMS: Record<string, F1TeamMeta> = new Proxy(teamRegistry, {
@@ -121,7 +121,7 @@ export function escapeAttr(val: unknown): string {
 }
 
 /** Un color sólo si es un #hex válido (lo que llega de afuera puede ser cualquier cosa). */
-export function safeColor(val: unknown, fallback = '#e10600'): string {
+export function safeColor(val: unknown, fallback = '#007ac9'): string {
   const v = String(val ?? '').trim();
   return /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(v) ? v : fallback;
 }
@@ -147,7 +147,7 @@ function renderCustomLogoAsset(
 
 /** Logo de la liga para el encabezado de la torre (reemplaza la marca de la F1 y la FIA). */
 export function getF1OfficialLogoSvg(width = 96, height = 24): string {
-  return `<img src="/logo-cmsf1.webp" alt="CM'S F1" style="max-width:${width}px;max-height:${height}px;width:auto;height:auto;display:block;object-fit:contain" />`;
+  return `<img src="/logo-cmsf2.webp" alt="CM'S F2" style="max-width:${width}px;max-height:${height}px;width:auto;height:auto;display:block;object-fit:contain" />`;
 }
 
 export function getF1OfficialHeaderLogoSvg(width = 148, height = 44): string {
@@ -260,7 +260,7 @@ export function getWarningExclamationSvg(
   </svg>`;
 }
 
-/** Comisarios de la liga (en lugar del escudo de la FIA): el logo de CM'S F1. */
+/** Comisarios de la liga (en lugar del escudo de la FIA): el logo de CM'S F2. */
 export function renderFiaLogoHtml(width = 48, height = 34): string {
-  return `<img src="/logo-cmsf1.webp" alt="Comisarios CM'S F1" width="${width + 8}" height="${height + 4}" style="object-fit:contain;display:block" />`;
+  return `<img src="/logo-cmsf2.webp" alt="Comisarios CM'S F2" width="${width + 8}" height="${height + 4}" style="object-fit:contain;display:block" />`;
 }

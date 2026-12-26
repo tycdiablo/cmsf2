@@ -70,7 +70,7 @@ export function resolveFastestLapMode(input: FastestLapInput): FastestLapVisualM
 
 function buildDhlBrandSvgHtml(): string {
   // Sin marcas reales: logo de la liga
-  return `<img class="f1-fl-dhl-svg" src="/logo-cmsf1.webp" alt="CM'S F1" width="60" height="17" style="object-fit:contain" />`;
+  return `<img class="f1-fl-dhl-svg" src="/logo-cmsf2.webp" alt="CM'S F2" width="60" height="17" style="object-fit:contain" />`;
 }
 
 /**

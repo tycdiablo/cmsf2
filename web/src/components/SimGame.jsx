@@ -1,18 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { trackFor } from '../lib/track';
-import { trackProfile } from '../lib/telemetry';
+import { trackProfile, accOf, decOf as brakeOf, gripOf, VMAX } from '../lib/telemetry';
 import { fmtMs } from '../lib/sim';
 
 /**
- * CMS F1 Simulador: carrera vista desde arriba sobre el trazado real del circuito, contra los pilotos de la liga.
- * Física del auto (unidades reales): aceleración por potencia y arrastre de un F1, frenada de ~5 g, agarre lateral
+ * CMS F2 Simulador: carrera vista desde arriba sobre el trazado real del circuito, contra los pilotos de la liga.
+ * Física del auto (unidades reales): aceleración por potencia y arrastre de un F2, frenada de ~4 g, agarre lateral
  * que crece con la velocidad (carga aerodinámica) y pasto que frena. La IA va a la velocidad que da el perfil
  * físico del trazado (el mismo de la telemetría), un poco más rápida o más lenta según la valoración de cada piloto.
  */
-const G = 9.81, VMAX = 94.5, WIDTH_M = 15, CAR_L = 5.6, CAR_W = 2;
-const accOf = (v) => Math.min(11, 937 / Math.max(v, 5)) - 0.00111 * v * v;
-const brakeOf = (v) => G * (1.3 + 0.00053 * v * v) + 0.00111 * v * v;
-const gripOf = (v) => G * (1.8 + 0.00067 * v * v);
+const WIDTH_M = 15, CAR_L = 5.6, CAR_W = 2;
 const KEYS = { ArrowUp: 'thr', KeyW: 'thr', ArrowDown: 'brk', KeyS: 'brk', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
 
 export default function SimGame({ circuit, me, rivals, laps, onFinish }) {
@@ -32,7 +29,7 @@ export default function SimGame({ circuit, me, rivals, laps, onFinish }) {
     const cv = canvasRef.current;
     if (!cv) return undefined;
     const ctx = cv.getContext('2d');
-    const prof = trackProfile(track, { lengthKm: circuit?.length_km, baseLapMs: (circuit?.base_lap_s ?? 90) * 1000 });
+    const prof = trackProfile(track, { lengthKm: circuit?.length_km, baseLapMs: (circuit?.base_lap_s ?? 103) * 1000 });
     const pts = prof.pts, N = pts.length, L = prof.lengthM, mpu = L / prof.len; // metros por unidad del SVG
     const path = new Path2D(track.d);
     const at = (s) => { // punto y rumbo a s metros de la largada
@@ -63,7 +60,7 @@ export default function SimGame({ circuit, me, rivals, laps, onFinish }) {
         const target = (inp.right - inp.left);
         car.steer += (target - car.steer) * Math.min(1, dt * 8);
         const surf = car.off ? 0.55 : 1;
-        let a = inp.thr ? accOf(car.v) * surf : -0.00111 * car.v * car.v - 0.6;
+        let a = inp.thr ? accOf(car.v) * surf : -0.000844 * car.v * car.v - 0.6;
         if (inp.brk) a = -brakeOf(car.v) * surf;
         if (car.off) a -= car.v * 0.6;
         car.v = Math.max(0, Math.min(VMAX, car.v + a * dt));

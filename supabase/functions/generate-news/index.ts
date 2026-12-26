@@ -28,7 +28,7 @@ const KINDS: Record<string, string> = {
   sesion: 'Resumen de la sesión (práctica, clasificación o sprint): quién dominó, los tiempos de arriba, qué se vio de cada equipo y los incidentes, sin inventar nada que no esté en los datos.',
 };
 
-const SYSTEM = `Sos redactor de la sección de noticias de CM'S F1, un campeonato simulado de Fórmula 1 entre community managers argentinos.
+const SYSTEM = `Sos redactor de la sección de noticias de CM'S F2, un campeonato simulado de Fórmula 2 entre community managers argentinos.
 Escribís en español rioplatense (vos, tenés), con tono periodístico deportivo, claro y con ritmo, sin exagerar.
 No uses "che" ni "boludo". No inventes hechos: usá sólo los datos que te paso. Si algo no está en los datos, no lo afirmes.
 Las cifras de rendimiento de los autos son secretas: nunca des valores numéricos de atributos; como mucho hablá de tendencias.
@@ -185,7 +185,7 @@ Deno.serve(async (req) => {
       title, dek, body: paragraphs.join('\n\n'), image_url: imageUrl,
       race_id: raceId, team_id: body.team_id ?? null, sim_id: simId,
       status: 'pendiente', kind, ai_generated: ai, ai_model: model, source: facts,
-      author_name: ai ? 'Redacción CM\'S F1 (IA)' : 'Borrador automático',
+      author_name: ai ? 'Redacción CM\'S F2 (IA)' : 'Borrador automático',
     }).select('id, slug').single();
     if (error) throw error;
     return json({ news_id: news.id, slug: news.slug, ai, image_url: imageUrl, image_ai: imgRes.ai, image_error: imgRes.reason });

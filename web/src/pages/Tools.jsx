@@ -7,7 +7,7 @@ import { ATTRS, attrsOf } from '../lib/attrs';
 import { Loading, ErrorBox, Empty, PageHead } from '../components/ui';
 import AttrBars from '../components/AttrBars';
 
-const COLORS = ['#e10600', '#3aa0ff'];
+const COLORS = ['#007ac9', '#3aa0ff'];
 
 /** Gráfico de líneas simple en SVG. series: [{ name, color, points: [[x, y]] }], xLabels: etiquetas por índice de x */
 function LineChart({ series, xLabels, height = 220, yLabel }) {

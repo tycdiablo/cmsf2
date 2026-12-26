@@ -51,7 +51,7 @@ export interface NormalizedVictoryCard {
 
 export function formatGrandPrixName(raw?: string | null): string {
   // Nombre del GP tal cual lo carga la liga ("GP de Malasia")
-  return (raw ?? '').trim().toUpperCase() || "CM'S F1";
+  return (raw ?? '').trim().toUpperCase() || "CM'S F2";
 }
 
 export function normalizeVictoryInput(input: VictoryCardInput): NormalizedVictoryCard {

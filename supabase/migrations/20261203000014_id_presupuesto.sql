@@ -296,7 +296,7 @@ declare s record; st public.settings; r record; prize bigint;
 begin
   select rs.*, ra.season_id, ra.name as race_name, se.hidden, se.source into s
   from public.race_sims rs join public.races ra on ra.id = rs.race_id join public.seasons se on se.id = ra.season_id where rs.id = p_sim;
-  if s.hidden or s.source <> 'cmsf1' or s.session not in ('carrera', 'sprint') then return; end if;
+  if s.hidden or s.source <> 'cmsf2' or s.session not in ('carrera', 'sprint') then return; end if;
   select * into st from public.settings;
   perform private.open_finances(s.season_id);
   for r in select rr.* from public.race_results rr where rr.race_id = s.race_id and rr.session = s.session loop
@@ -502,7 +502,7 @@ grant execute on function public.grid_average(smallint) to anon, authenticated;
 
 -- Abrir las finanzas de la temporada activa y empezar a contar
 select private.open_finances(id) from public.seasons where status = 'activa';
-select cron.schedule('cmsf1-rd-tick', '*/5 * * * *', $$select private.rd_tick()$$);
+select cron.schedule('cmsf2-rd-tick', '*/5 * * * *', $$select private.rd_tick()$$);
 
 -- ───────────── Lo secreto de cada simulación (autos y estrategias) se publica al terminar
 -- El hash publicado antes de largar cubre TODAS las entradas; los autos y estrategias se muestran

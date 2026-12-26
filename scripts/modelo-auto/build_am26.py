@@ -149,7 +149,7 @@ def draw(lines):
         for y, t in ((B0, 'LADO IZQUIERDO  (trompa a la izquierda)'), (B1, 'VISTA DE ARRIBA  (trompa a la izquierda)'),
                      (B2, 'LADO DERECHO  (trompa a la derecha)'), (B3, 'HALO: el aro estirado (pata izq. → frente → pata der.)'), (B1 + 40, 'HALO, pilar (izq.)'), (B1 + HT - 200, 'HALO, pilar (der.)')):
             dr.text((MARG, y - TITLE + 4) if not t.startswith('HALO ') or 'vista' in t else (MARG + 20, y - 36), t, fill=(255, 255, 255), font=font if 'vista' in t or not t.startswith('HALO') else small)
-        dr.text((MARG, 14), "CM'S F1 · Plantilla de livery 3D (AM26) · Rojo = color principal · Blanco = secundario (alerones) · Gris oscuro = halo", fill=(220, 220, 228), font=small)
+        dr.text((MARG, 14), "CM'S F2 · Plantilla de livery 3D (AM26) · Rojo = color principal · Blanco = secundario (alerones) · Gris oscuro = halo", fill=(220, 220, 228), font=small)
     return img
 draw(True).save(os.path.join(OUT, 'plantilla-livery.png'))
 draw(False).save(os.path.join(OUT, 'livery-base.png'))
@@ -163,7 +163,7 @@ def sidewall(color):
     ring(0.405, 0.43, color)
     try: font = ImageFont.truetype('DejaVuSans-Bold.ttf', 34)
     except Exception: font = ImageFont.load_default()
-    for k, txt in enumerate(("CM'S F1", 'CM\'S F1')):
+    for k, txt in enumerate(("CM'S F2", 'CM\'S F2')):
         base = k * math.pi
         for i, ch in enumerate(txt):
             a = base + (i - len(txt) / 2) * 0.075
@@ -255,7 +255,7 @@ for gname, g in sorted(groups.items()):
     prim = {'attributes': {'POSITION': a_p, 'NORMAL': a_n, 'TEXCOORD_0': a_u}, 'indices': a_i, 'material': mi_}
     (wheel_prims[corner]['p'] if corner else prims).append(prim)
 while len(buf) % 4: buf.append(0)
-gl = {'asset': {'version': '2.0', 'generator': "CM'S F1 (build_am26.py)", 'copyright': 'AM26 - F1 25/F1 2026 DLC, subido a Sketchfab por DeX'},
+gl = {'asset': {'version': '2.0', 'generator': "CM'S F2 (build_am26.py)", 'copyright': 'AM26 - F1 25/F1 2026 DLC, subido a Sketchfab por DeX'},
       'scene': 0, 'scenes': [{'nodes': [0]}],
       'nodes': [{'name': 'am26', 'mesh': 0, 'children': list(range(1, 1 + len(wheel_prims)))}] + [{'name': f'wheel_{k}', 'mesh': 1 + n, 'translation': [float(x) for x in w['c']]} for n, (k, w) in enumerate(sorted(wheel_prims.items()))],
       'meshes': [{'name': 'am26', 'primitives': prims}] + [{'name': f'wheel_{k}', 'primitives': w['p']} for k, w in sorted(wheel_prims.items())],

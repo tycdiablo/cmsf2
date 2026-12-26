@@ -21,7 +21,7 @@ export default function PlacasAdmin() {
     <>
       <div className="btn-row placas-groups" role="group" aria-label="Grupo de placas">
         <button type="button" className={`btn small ${group === 'f1' ? '' : 'ghost'}`} aria-pressed={group === 'f1'} onClick={() => setGroup('f1')}>Estilo F1</button>
-        <button type="button" className={`btn small ${group === 'cm' ? '' : 'ghost'}`} aria-pressed={group === 'cm'} onClick={() => setGroup('cm')}>Estilo CM&apos;S F1</button>
+        <button type="button" className={`btn small ${group === 'cm' ? '' : 'ghost'}`} aria-pressed={group === 'cm'} onClick={() => setGroup('cm')}>Estilo CM&apos;S F2</button>
         <button type="button" className={`btn small ${group === 'fotos' ? '' : 'ghost'}`} aria-pressed={group === 'fotos'} onClick={() => setGroup('fotos')}>Fotos de los pilotos</button>
       </div>
       {group === 'f1' ? <PlacasF1 /> : group === 'cm' ? <PlacasCm /> : <PlacasFotos />}
@@ -78,7 +78,7 @@ function PlacasCm() {
     const team = b.team[(i === 0 && teamId) || d?.team_id];
     if (!d && !(i === 0 && team)) return null;
     const t = teamIn(team, b.current?.number);
-    return { name: d?.name ?? t?.name, num: d?.number ?? null, team: d ? t?.name : '', color: t?.color_primary ?? '#e10600', logo: img(t?.logo_url, 400), photo: img(d?.photo_url ?? d?.placa_photos?.cuerpo, 1000) };
+    return { name: d?.name ?? t?.name, num: d?.number ?? null, team: d ? t?.name : '', color: t?.color_primary ?? '#007ac9', logo: img(t?.logo_url, 400), photo: img(d?.photo_url ?? d?.placa_photos?.cuerpo, 1000) };
   });
   const data = { type, format, f, people: spec.people ? people : [], color, photo, ...pos, track, event: race ? `GP de ${race.name}` : '', sponsor };
   const key = JSON.stringify({ ...data, photo: photo ? photo.slice(-40) : null });
@@ -95,7 +95,7 @@ function PlacasCm() {
     try {
       const c = document.createElement('canvas'); await drawPlaca(c, data);
       const blob = await new Promise((ok, no) => c.toBlob((x) => (x ? ok(x) : no(new Error('vacía'))), 'image/png'));
-      const name = `cmsf1-${type}-${format}.png`, file = new File([blob], name, { type: 'image/png' });
+      const name = `cmsf2-${type}-${format}.png`, file = new File([blob], name, { type: 'image/png' });
       if (share && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; }
       const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
       setState('Imagen descargada.');
@@ -124,7 +124,7 @@ function PlacasCm() {
             {photo && <div className="btn-row" style={{ alignItems: 'center', marginTop: 8 }}><input type="range" min="1" max="3" step="0.02" aria-label="Tamaño de la foto" value={pos.zoom} onChange={(e) => setPos((o) => ({ ...o, zoom: Number(e.target.value) }))} /><button type="button" className="btn small ghost" onClick={() => setPhoto(null)}>Sacar la foto</button></div>}
           </Field>
         )}
-        {spec.draw !== 'doc' && <Field label="Color" id="pl-color"><div className="btn-row" style={{ alignItems: 'center' }}><input id="pl-color" type="color" value={color || people[0]?.color || '#e10600'} onChange={(e) => setColor(e.target.value)} style={{ width: 64, height: 38, padding: 2 }} />{color && <button type="button" className="btn small ghost" onClick={() => setColor('')}>Usar el del equipo</button>}</div></Field>}
+        {spec.draw !== 'doc' && <Field label="Color" id="pl-color"><div className="btn-row" style={{ alignItems: 'center' }}><input id="pl-color" type="color" value={color || people[0]?.color || '#007ac9'} onChange={(e) => setColor(e.target.value)} style={{ width: 64, height: 38, padding: 2 }} />{color && <button type="button" className="btn small ghost" onClick={() => setColor('')}>Usar el del equipo</button>}</div></Field>}
         {spec.draw !== 'doc' && <Field label="Sponsor o firma (abajo a la derecha)" id="pl-sp"><input id="pl-sp" value={sponsor} onChange={(e) => setSponsor(e.target.value)} /></Field>}
       </section>
       <section className="placas-view">

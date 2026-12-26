@@ -54,8 +54,8 @@ export function useLiveWall(sim, enabled, { offset = 0, everyMs = 3000 } = {}) {
     };
     const stop = poll(load, everyMs);
     const h = () => { force = true; stop.now(); };
-    window.addEventListener('cmsf1-boss-refresh', h);
-    return () => { alive = false; stop(); off?.(); window.removeEventListener('cmsf1-boss-refresh', h); };
+    window.addEventListener('cmsf2-boss-refresh', h);
+    return () => { alive = false; stop(); off?.(); window.removeEventListener('cmsf2-boss-refresh', h); };
   }, [sim?.id, enabled, everyMs]);
   // Reloj propio (4 veces por segundo) para que los números se muevan solos
   useEffect(() => {

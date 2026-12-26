@@ -117,7 +117,7 @@ export default function CircuitsAdmin() {
           <div className="form-row">
             <Field id="clen" label="Longitud (km)" hint="Ej. 5.412. Si ponés metros (5412) se convierte solo."><input id="clen" type="number" step="0.001" value={edit.length_km} onChange={set('length_km')} /></Field>
             <Field id="claps" label="Vueltas reales"><input id="claps" type="number" value={edit.laps} onChange={set('laps')} /></Field>
-            <Field id="cbl" label="Vuelta base (s)" hint="Una vuelta rápida en seco, en segundos (90.5) o 1:30.500. 90 si falta."><input id="cbl" inputMode="decimal" value={edit.base_lap_s} onChange={set('base_lap_s')} /></Field>
+            <Field id="cbl" label="Vuelta base (s)" hint="Una vuelta rápida en seco, de un F2, en segundos (103.5) o 1:43.500 (un 14 % más que un F1). 103 si falta."><input id="cbl" inputMode="decimal" value={edit.base_lap_s} onChange={set('base_lap_s')} /></Field>
           </div>
           <div className="form-row">
             <Field id="cpl" label="Pérdida en boxes (s)" hint="Pasar por el pit lane, sin la detención. 21 si falta."><input id="cpl" type="number" step="0.1" min="5" max="60" value={edit.pit_loss_s} onChange={set('pit_loss_s')} /></Field>

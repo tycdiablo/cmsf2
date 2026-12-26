@@ -40,7 +40,7 @@ export default function BossPanel({ sim, info }) {
   // Datos al ritmo de la transmisión y continuos (batería, frenos y desgaste se interpolan dentro de cada sector)
   const wall = useLiveWall(sim, running && canSee);
   const cars = wall.cars;
-  const fast = String(sim.input?.engine ?? '').startsWith('cmsf1-rt'); // motor paso a paso: 20 tramos por vuelta
+  const fast = String(sim.input?.engine ?? '').startsWith('cmsf2-rt'); // motor paso a paso: 20 tramos por vuelta
   const when = fast ? 'a los pocos segundos' : 'desde el sector siguiente';
 
   if (!on || !running || !canSee || !cars?.length) return null;
@@ -56,7 +56,7 @@ export default function BossPanel({ sim, info }) {
       return false;
     }
     setMsg(error ? { err: true, t: error.message } : { t: ok });
-    if (!error) window.dispatchEvent(new Event('cmsf1-boss-refresh'));
+    if (!error) window.dispatchEvent(new Event('cmsf2-boss-refresh'));
     return !error;
   };
   const f = (id) => ({ tyre: race ? 'M' : 'S', kind: 'push', laps: '', set: 'new', ...form[id] });
@@ -183,7 +183,7 @@ export default function BossPanel({ sim, info }) {
                 <div className="boss-actions">
                   {c.box_pending ? <><span className="faint">Entra a boxes al terminar la vuelta.</span>{sim.input?.features?.cancel_v2 && <button className="btn small ghost" disabled={busy} onClick={() => send(c.driver_id, 'cancel_box', null, `Parada cancelada: ${name} sigue en pista (si llega antes de terminar la vuelta).`)}>Cancelar parada</button>}</>
                     : c.lap_kind === 'in' ? <span className="faint">Está volviendo a boxes en esta vuelta.</span>
-                    : <><button className="btn small" disabled={busy} onClick={() => send(c.driver_id, 'box', null, `${name} entra a boxes al terminar la vuelta que está haciendo. Ojo: la transmisión va unos segundos atrasada; si ya cruzó la meta, completa una vuelta más antes de entrar (como en la F1: la entrada a boxes está antes de la línea).`)}>Entrar a boxes</button>
+                    : <><button className="btn small" disabled={busy} onClick={() => send(c.driver_id, 'box', null, `${name} entra a boxes al terminar la vuelta que está haciendo. Ojo: la transmisión va unos segundos atrasada; si ya cruzó la meta, completa una vuelta más antes de entrar (como en la F2: la entrada a boxes está antes de la línea).`)}>Entrar a boxes</button>
                       <span className="faint" style={{ fontSize: '0.8rem' }}>Si le pediste un número de vueltas, vuelve solo al terminarlas; si no, sigue hasta que lo llames. Ojo: con la goma pasada de vida puede pinchar.</span></>}
                 </div>
               ) : (

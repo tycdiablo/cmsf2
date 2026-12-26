@@ -79,7 +79,7 @@ export function TopicGenerator({ base, onDone }) {
     <form className="panel pad form" onSubmit={go}>
       <h2 className="h3">Nota sobre un tema, con tu información</h2>
       <p className="muted" style={{ marginTop: 0 }}>Contale a la IA de qué tiene que ser la nota y pasale los datos. Escribe sólo con lo que le des y con los datos de la página. Queda pendiente hasta que la apruebes.</p>
-      <Field id="tt" label="Tema"><input id="tt" required minLength={4} value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} placeholder="Ej.: Inferno Diablo presenta su propio motor" /></Field>
+      <Field id="tt" label="Tema"><input id="tt" required minLength={4} value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} placeholder="Ej.: Un equipo presenta su auto" /></Field>
       <Field id="ti" label="Información" hint="Datos, citas, números, lo que quieras que aparezca."><textarea id="ti" rows={6} required value={f.info} onChange={(e) => setF({ ...f, info: e.target.value })} /></Field>
       <div className="form-row">
         <Field id="tte" label="Equipo relacionado (opcional)">

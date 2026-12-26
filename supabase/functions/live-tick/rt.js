@@ -1,8 +1,8 @@
 // COPIA GENERADA de web/src/sim/rt.js — no editar acá (npm run sync:engine).
 /**
- * CM'S F1 — motor EN TIEMPO REAL, paso a paso (cmsf1-rt/1).
+ * CM'S F2 — motor EN TIEMPO REAL, paso a paso (cmsf2-rt/1).
  *
- * Diferencias con live.js (cmsf1-sim/9), que queda para las sesiones viejas:
+ * Diferencias con live.js (cmsf2-sim/9), que queda para las sesiones viejas:
  *  - NADA se decide antes. No hay semilla guardada: el azar de cada cosa se sortea en el momento en que pasa (`rnd`), también el
  *    clima (las nubes aparecen en el radar unos minutos antes y algunas se desvían) y la forma del piloto (cambia vuelta a vuelta).
  *  - La vuelta se corre en 20 tramos (~4,5 s cada uno) en vez de 3 sectores. En cada tramo cambian el desgaste, la temperatura de la
@@ -20,7 +20,7 @@ import { TYRES, makeRng, carScore, driverProfile, fmtGap, fmtLap, puRiskMul, kit
 const { DRY, SECTOR_SPLIT, KIND_WEIGHTS, PU_REASON, worstPu, wearMs, raceWearPerLap, usedWearIn, tyreLifeOf, wetPenalty, bestTyreFor, SET_ORDER, tyreBag, canNew, takeSet, returnSet, bagLeft,
   pick, corner, bagSets, bestRest, toPlan, autoPlan, knowledge, prepF, activeDecisions, isSession, KIND_MUL, sessionSegments, autoRuns, brainPractice, KEEP_NEW, clamp } = kit;
 
-export const ENGINE_VERSION = 'cmsf1-rt/1';
+export const ENGINE_VERSION = 'cmsf2-rt/1';
 
 // ───────────────────────── Azar ─────────────────────────
 /** Envuelve un generador uniforme [0,1). En el servidor es criptográfico; en las pruebas, uno con semilla. */

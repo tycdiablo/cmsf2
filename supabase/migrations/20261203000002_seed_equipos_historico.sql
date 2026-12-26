@@ -84,7 +84,7 @@ insert into public.circuits (slug, name, country) values
 insert into public.seasons (number, name, status, source, notes) values
   (1, 'Temporada 1', 'historica', 'fgc', 'Importada de Formula Game Companion (vía el sitio anterior).'),
   (2, 'Temporada 2', 'historica', 'fgc', 'Importada de Formula Game Companion (vía el sitio anterior).'),
-  (3, 'Temporada 3', 'activa', 'cmsf1', 'Primera temporada simulada en CM''S F1.');
+  (3, 'Temporada 3', 'activa', 'cmsf2', 'Primera temporada simulada en CM''S F2.');
 create function pg_temp.s(int) returns smallint language sql as $$ select id from public.seasons where number = $1 $$;
 create function pg_temp.d(text) returns smallint language sql as $$ select id from public.drivers where slug = $1 $$;
 create function pg_temp.t(text) returns smallint language sql as $$ select id from public.teams where slug = $1 $$;

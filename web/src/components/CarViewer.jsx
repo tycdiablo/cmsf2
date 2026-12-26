@@ -135,7 +135,7 @@ export default function CarViewer({ team, liveryUrl, helmetUrl, height = 320 }) 
       <div ref={box} className="car-viewer-stage" role="img" aria-label={`Auto 3D de ${team?.name ?? 'el equipo'}: arrastrá para girarlo`} style={{ minHeight: full ? undefined : height, touchAction: full ? 'none' : undefined }}>
         <button type="button" className="map3d-fs" onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} onClick={toggleFull} aria-label={full ? 'Salir de pantalla completa' : 'Pantalla completa'} title={full ? 'Salir (Esc)' : 'Pantalla completa (o doble clic)'}>{full ? '✕' : '⛶'}</button>
       </div>
-      {err ? <p className="msg err">{err}</p> : <p className="faint" style={{ fontSize: '0.78rem', margin: '6px 0 0' }}>{ready ? 'Arrastrá para girarlo · ruedita o dos dedos para acercar · ⛶ o doble clic: pantalla completa.' : 'Cargando el auto…'} Modelo: «AM26 - F1 25/F1 2026 DLC» (Sketchfab, DeX), con las liveries de CM'S F1.</p>}
+      {err ? <p className="msg err">{err}</p> : <p className="faint" style={{ fontSize: '0.78rem', margin: '6px 0 0' }}>{ready ? 'Arrastrá para girarlo · ruedita o dos dedos para acercar · ⛶ o doble clic: pantalla completa.' : 'Cargando el auto…'} Modelo: «AM26 - F1 25/F1 2026 DLC» (Sketchfab, DeX), con las liveries de CM'S F2.</p>}
     </div>
   );
 }

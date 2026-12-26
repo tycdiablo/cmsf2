@@ -73,7 +73,7 @@ function AuditLog({ base }) {
         return lines.join('\n');
       };
       const txt = [
-        'REGISTRO PÚBLICO DE CAMBIOS — CM\'S F1 (campeonato simulado de Fórmula 1)',
+        'REGISTRO PÚBLICO DE CAMBIOS — CM\'S F2 (campeonato simulado de Fórmula 2)',
         `Generado: ${new Date().toISOString()} | Rango pedido (hora local del navegador): desde ${dlFrom} hasta ${dlTo}`,
         `Entradas incluidas: ${all.length}${all.length >= CAP ? ' (TOPE ALCANZADO: el rango es enorme y se cortó; achicá el rango si necesitás el resto)' : ''}`,
         '',
@@ -127,7 +127,7 @@ function AuditLog({ base }) {
       const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `cmsf1-registro-publico-${fmtStamp(f).replace(/[^\d]/g, '').slice(0, 12)}_a_${fmtStamp(t).replace(/[^\d]/g, '').slice(0, 12)}.txt`;
+      a.download = `cmsf2-registro-publico-${fmtStamp(f).replace(/[^\d]/g, '').slice(0, 12)}_a_${fmtStamp(t).replace(/[^\d]/g, '').slice(0, 12)}.txt`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 30000); // si se libera enseguida, algunos celulares no llegan a bajarlo
       setDlMsg(`Se descargaron ${all.length} entradas.`);

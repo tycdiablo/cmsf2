@@ -23,7 +23,7 @@ values
 En constructores el título fue para Speed Pasión, con 444 puntos contra los 395 de Inferno Diablo. Medinazo fue el que más ganó en el año, con cuatro victorias; TyC Diablo ganó dos.
 
 Todos los resultados, carrera por carrera, están cargados en la sección Historia.$b$,
- (select id from public.teams where slug = 'inferno-diablo'), 'publicada', true, now() - interval '2 minutes', 'Redacción CM''S F1'),
+ (select id from public.teams where slug = 'inferno-diablo'), 'publicada', true, now() - interval '2 minutes', 'Redacción CM''S F2'),
 ('reglamento-temporada-4',
  'Así es el reglamento de la Temporada 4',
  'Máximo cuatro pilotos por equipo en toda la temporada y patrocinadores principales exclusivos.',
@@ -32,11 +32,11 @@ Todos los resultados, carrera por carrera, están cargados en la sección Histor
 Todos los contratos se mandan por privado a TyC Cheto para registrarlos; si un fichaje no está registrado, no es oficial. En patrocinios, cada equipo tiene que tener su identidad comercial y los patrocinadores principales no se pueden repetir entre escuderías.
 
 El reglamento completo está en la sección Reglamento.$b$,
- null, 'publicada', true, now() - interval '1 minute', 'Redacción CM''S F1'),
-('nueva-web-cms-f1',
- 'CM''S F1 estrena web: carreras en vivo y todo el historial',
+ null, 'publicada', true, now() - interval '1 minute', 'Redacción CM''S F2'),
+('nueva-web-cms-f2',
+ 'CM''S F2 estrena web: carreras en vivo y todo el historial',
  'Las carreras de la Temporada 4 se van a simular en el servidor y transmitir en vivo para todos.',
  $b$El campeonato tiene web nueva. Acá van a estar las tablas, el calendario, los equipos, los pilotos y el historial completo de las tres temporadas que se corrieron en Formula Game Companion.
 
 Desde la Temporada 4, las carreras se simulan en el servidor y se miran en vivo, todos al mismo tiempo. Cada cambio de puntos queda en el registro público de la sección Transparencia.$b$,
- null, 'publicada', true, now(), 'Redacción CM''S F1');
+ null, 'publicada', true, now(), 'Redacción CM''S F2');

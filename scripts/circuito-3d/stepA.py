@@ -1,4 +1,4 @@
-# Paso A: texturas. Reemplaza logos de terceros por el de CM'S F1, achica a 512 px y pasa a JPEG lo opaco.
+# Paso A: texturas. Reemplaza logos de terceros por el de CM'S F2, achica a 512 px y pasa a JPEG lo opaco.
 import json,struct,sys,io
 from PIL import Image
 src,logo,out=sys.argv[1:4]

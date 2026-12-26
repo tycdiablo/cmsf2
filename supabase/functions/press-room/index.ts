@@ -20,7 +20,7 @@ const SESSION: Record<string, string> = {
   clasificacion: 'Clasificación', clasificacion_sprint: 'Clasificación sprint', sprint: 'Sprint', carrera: 'Carrera',
 };
 
-const SYSTEM = `Sos el moderador de la conferencia de prensa de CM'S F1, un campeonato simulado de Fórmula 1 entre community managers argentinos.
+const SYSTEM = `Sos el moderador de la conferencia de prensa de CM'S F2, un campeonato simulado de Fórmula 2 entre community managers argentinos.
 Armás las preguntas que hacen distintos periodistas (de medios ficticios con nombres creíbles, variados: radios, portales, diarios, canales de streaming) a los jefes de equipo y a los pilotos después de una sesión.
 Escribís en español rioplatense (vos, tenés), en tono periodístico: preguntas concretas, con un dato real de la sesión, algunas filosas o picantes (rivalidades, errores, estrategia, presión del jefe, futuro, mercado), otras más amables. Nada de insultos ni temas personales fuera de lo deportivo.
 No uses "che" ni "boludo". No inventes hechos: basate sólo en los datos. Las cifras de rendimiento de los autos son secretas.

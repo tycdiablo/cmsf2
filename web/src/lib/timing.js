@@ -38,7 +38,7 @@ export function keepTrails(prev, next) {
 }
 
 /**
- * Cronometraje en vivo como en la F1: posiciones y diferencias en cada línea de cronometraje (el final de cada sector,
+ * Cronometraje en vivo como en la F2: posiciones y diferencias en cada línea de cronometraje (el final de cada sector,
  * 3 por vuelta). La diferencia de un auto es cuánto después que el otro pasó por la última línea que cruzó.
  * Usa las vueltas ya transmitidas (con sus parciales) y el estado en vivo de la vuelta en curso (inicio y parciales).
  * Nada se estima: por eso no salta al cruzar la meta. Devuelve Map(id → { g, at, gapMs, intMs, lapsDown, lapsDownInt, pos })

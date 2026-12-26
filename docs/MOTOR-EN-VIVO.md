@@ -1,4 +1,4 @@
-# Motor en tiempo real (cmsf1-sim/9)
+# Motor en tiempo real (cmsf2-sim/9)
 
 ## Qué cambia
 
@@ -59,7 +59,7 @@ La pantalla para dar órdenes desde la página en vivo es la etapa 2.
 ## Volver atrás
 
 - Apagar: `update public.feature_flags set enabled = false where key = 'live_engine';` (las carreras en vivo ya creadas terminan igual).
-- Parar el reloj de 5 s: `select cron.alter_job((select jobid from cron.job where jobname = 'cmsf1-live-tick'), active := false);`
+- Parar el reloj de 5 s: `select cron.alter_job((select jobid from cron.job where jobname = 'cmsf2-live-tick'), active := false);`
 
 ## Archivos
 
@@ -76,7 +76,7 @@ Las dos funciones se despliegan con un `index.ts` mínimo que importa el código
 **fijado a un commit** por jsDelivr, por ejemplo:
 
 ```ts
-import { initState, advance, replay, outputHash, ENGINE_VERSION } from 'https://cdn.jsdelivr.net/gh/tycdiablo/cmsf1@<sha>/supabase/functions/live-tick/live.js';
+import { initState, advance, replay, outputHash, ENGINE_VERSION } from 'https://cdn.jsdelivr.net/gh/tycdiablo/cmsf2@<sha>/supabase/functions/live-tick/live.js';
 ```
 
 Así no hay que pegar 60 KB a mano (y no hay riesgo de copiar mal el motor). Para actualizar: commit + push, y

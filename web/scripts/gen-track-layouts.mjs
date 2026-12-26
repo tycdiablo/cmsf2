@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const SRC = 'https://raw.githubusercontent.com/bacinger/f1-circuits/master/f1-circuits.geojson';
 
-// slug del circuito en CM'S F1 → id del trazado abierto
+// slug del circuito en CM'S F2 → id del trazado abierto
 const MAP = {
   sakhir: 'bh-2002', jeddah: 'sa-2021', 'jeddah-corniche': 'sa-2021', 'albert-park': 'au-1953', suzuka: 'jp-1962',
   shanghai: 'cn-2004', 'miami-autodrome': 'us-2022', imola: 'it-1953', montecarlo: 'mc-1929',

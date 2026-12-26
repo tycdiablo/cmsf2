@@ -96,7 +96,7 @@ for r in range(5):
     print(NAMES[r], 'triangulos', len(tr))
 while len(buf) % 4: buf.append(0)
 gl = {
-    'asset': {'version': '2.0', 'generator': 'CMS F1 (simplificado)', 'copyright': 'F1 2026 concept (polygon model) por Qvist_designs, CC-BY-4.0, https://sketchfab.com/3d-models/f1-2026-concept-polygon-model-ea3bde709b1e4dc9b0ec8557d106ed42'},
+    'asset': {'version': '2.0', 'generator': 'CMS F2 (simplificado)', 'copyright': 'F1 2026 concept (polygon model) por Qvist_designs, CC-BY-4.0, https://sketchfab.com/3d-models/f1-2026-concept-polygon-model-ea3bde709b1e4dc9b0ec8557d106ed42'},
     'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'name': 'f1-car', 'mesh': 0}],
     'meshes': [{'name': 'f1-car', 'primitives': prims}],
     'materials': [{'name': NAMES[k], 'pbrMetallicRoughness': {'baseColorFactor': BASE[k], 'metallicFactor': METAL[k], 'roughnessFactor': ROUGH[k]}} for k in range(5)],
@@ -128,6 +128,6 @@ if len(sys.argv) > 3:
     except Exception: font = small = ImageFont.load_default()
     titles = ['LADO IZQUIERDO  (trompa a la izquierda)', 'VISTA DE ARRIBA  (trompa a la izquierda)', 'LADO DERECHO  (trompa a la derecha)']
     for b, t in zip(BANDS, titles): dr.text((MARG, b - 52), t, fill=(255, 255, 255), font=font)
-    dr.text((MARG, TEX - 60), "CM'S F1 · Plantilla de livery 3D · Rojo = color principal · Blanco = secundario · Lo gris oscuro (carbono, gomas y llantas) no se pinta", fill=(200, 200, 210), font=small)
+    dr.text((MARG, TEX - 60), "CM'S F2 · Plantilla de livery 3D · Rojo = color principal · Blanco = secundario · Lo gris oscuro (carbono, gomas y llantas) no se pinta", fill=(200, 200, 210), font=small)
     img.save(sys.argv[3])
     print('plantilla', sys.argv[3])

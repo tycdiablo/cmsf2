@@ -1,5 +1,5 @@
 /**
- * CM'S F1 — motor EN TIEMPO REAL (cmsf1-sim/9).
+ * CM'S F2 — motor EN TIEMPO REAL (cmsf2-sim/9).
  *
  * A diferencia de las versiones 1–8, la carrera NO se simula entera antes de largar.
  * El servidor la avanza cada pocos segundos hasta "ahora" y guarda sólo lo que ya pasó.
@@ -20,7 +20,7 @@
  * Modelo: cada vuelta tiene 3 sectores. Un sector se calcula cuando el auto lo empieza
  * (con las órdenes vigentes en ese instante) y se publica recién cuando lo termina.
  */
-export const ENGINE_VERSION = 'cmsf1-sim/9';
+export const ENGINE_VERSION = 'cmsf2-sim/9';
 
 const DRY = ['S', 'M', 'H'];
 const SECTOR_SPLIT = [0.33, 0.35, 0.32];
@@ -135,9 +135,10 @@ export function carScore(car, kind) {
 const WEAR_BASE = { S: 2.7, M: 1.95, H: 1.4, I: 2.1, W: 1.6 };
 const WEAR_MS = { S: 30, M: 26, H: 22, I: 24, W: 20 }; // ms por cada 1 % de desgaste
 // input.features.wear_v2: más diferencia entre compuestos y el desgaste depende del largo de la vuelta
-// (referencia: vuelta de 90 s; una de 1:50 gasta ~22 % más, una de 1:10 ~22 % menos).
+// (referencia: vuelta de 1:42,6; una un 22 % más larga gasta un 22 % más).
 const WEAR_V2 = { S: 3.0, M: 1.8, H: 1.1, I: 2.0, W: 1.5 };
-const lapScaleOf = (input) => (input.features?.wear_v2 ? clamp((input.circuit?.base_lap_ms ?? 90000) / 90000, 0.6, 1.5) : null);
+const LAP_REF = 102600; // la vuelta de referencia de un F2: 90 s de un F1 × 1,14
+const lapScaleOf = (input) => (input.features?.wear_v2 ? clamp((input.circuit?.base_lap_ms ?? LAP_REF) / LAP_REF, 0.6, 1.5) : null);
 function wearPerLap(tyre, kind, trackC, wearF, extra = 1, lapScale = null) {
   if (lapScale != null) return wearPerLapV1(tyre, kind, trackC, wearF, extra) / (WEAR_BASE[tyre] ?? 2) * (WEAR_V2[tyre] ?? 2) * lapScale;
   return wearPerLapV1(tyre, kind, trackC, wearF, extra);
@@ -251,7 +252,7 @@ function tyreBag(input, id) {
   const u = input.tyre_used?.[id] ?? {};
   const bag = { n: {}, u: {} };
   for (const k of ['S', 'M', 'H', 'I', 'W']) { bag.n[k] = Math.max(0, Math.round(Number(n[k]) || 0)); bag.u[k] = (u[k] ?? []).map((x) => Math.max(0, Math.round(Number(x) || 0))); }
-  // Límite de juegos NUEVOS que se pueden estrenar en esta sesión (como en la F1: cada sesión tiene su cupo)
+  // Límite de juegos NUEVOS que se pueden estrenar en esta sesión (como en la F2: cada sesión tiene su cupo)
   const cap = input.tyre_rules?.new_max;
   if (cap) { bag.cap = {}; bag.took = {}; for (const k of ['S', 'M', 'H', 'I', 'W']) { if (cap[k] != null) bag.cap[k] = Math.max(0, Math.round(Number(cap[k]) || 0)); bag.took[k] = 0; } }
   return bag;
@@ -1128,7 +1129,7 @@ function advanceRace(state, input, seed, decisions, horizon, ctxSeed = seed) {
     if (S.flag.kind !== 'verde' && pos === 1 && lap >= S.flag.untilLap) {
       ev(t1, lap, 'green', S.flag.kind === 'SC' ? '🟢 El Safety Car entra esta vuelta. ¡Relargada!' : '🟢 Termina el VSC. Bandera verde.');
       S.flag = { kind: 'verde', untilLap: 0, since: t1 };
-      // realism_v1: como en la F1, el DRS se habilita dos vueltas después de la relargada
+      // realism_v1: como en la F2, el DRS se habilita dos vueltas después de la relargada
       if (input.features?.realism_v1 && input.physics?.drs) S.drsFrom = lap + 2;
     }
     // realism_v1: aviso de DRS habilitado (al largar la vuelta 3 y dos vueltas después de cada relargada)
@@ -1272,7 +1273,7 @@ function autoRuns(seed, id, segIdx, seg, quali, dry) {
   const dur = seg.end - seg.start;
   if (quali) {
     // Una salida temprana con dos intentos (rápida, enfriamiento, rápida) y, si da el tiempo, otra al final
-    const two = dur >= 3.6 * (seg.base ?? 90000) || r.chance(0.5);
+    const two = dur >= 3.6 * (seg.base ?? LAP_REF) || r.chance(0.5);
     return [
       { at: seg.start + Math.round(r.u() * dur * 0.22), push: two ? 2 : 1, kind: 'push', tyre: dry ? 'S' : null },
       { at: seg.start + Math.round(dur * 0.62 + r.u() * dur * 0.1), push: 1, kind: 'push', tyre: dry ? 'S' : null },
@@ -1290,7 +1291,7 @@ function autoRuns(seed, id, segIdx, seg, quali, dry) {
  * una tanda rápida; los juegos los elige `brainSet`. El orden cambia según la práctica para probar los dos compuestos de carrera.
  */
 function brainPractice(seed, id, seg, session) {
-  const r = rngFor(seed, KEY.plan, id, 900), dur = seg.end - seg.start, laps = Math.max(4, Math.floor(dur / (seg.base ?? 90000) * 0.95) - 5);
+  const r = rngFor(seed, KEY.plan, id, 900), dur = seg.end - seg.start, laps = Math.max(4, Math.floor(dur / (seg.base ?? LAP_REF) * 0.95) - 5);
   const alt = Number(session.slice(-1)) % 2 === 0, at = (f) => seg.start + Math.round((f + r.u() * 0.03) * dur);
   const a = Math.min(10, Math.max(2, Math.round(laps * 0.42))), q = laps >= 9 ? 3 : 2, b = Math.min(10, Math.max(2, laps - a - q));
   return [{ at: at(0), push: a, kind: 'long', tyre: alt ? 'H' : 'M' }, { at: at(0.12), push: q, kind: 'push', tyre: 'S' }, { at: at(0.2), push: b, kind: 'long', tyre: alt ? 'M' : 'H' }, { at: at(0.3), push: 2, kind: 'push', tyre: 'S' }];

@@ -37,10 +37,10 @@ create or replace function private.request_rating_proposal(p_sim bigint)
 returns void language plpgsql security definer set search_path = '' as $$
 declare v_secret text;
 begin
-  select decrypted_secret into v_secret from vault.decrypted_secrets where name = 'cmsf1_cron_secret';
+  select decrypted_secret into v_secret from vault.decrypted_secrets where name = 'cmsf2_cron_secret';
   if v_secret is null then return; end if;
   perform net.http_post(
-    url := 'https://ksbhhczhjxorextqynjc.supabase.co/functions/v1/ai-assist',
+    url := 'https://irhcbafjxzlmvxzjebpc.supabase.co/functions/v1/ai-assist',
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', v_secret),
     body := jsonb_build_object('sim_id', p_sim, 'kind', 'race_ratings'),
     timeout_milliseconds := 120000
@@ -88,7 +88,7 @@ begin
   select rs.id, rs.race_id, rs.session::text as session, ra.season_id, se.hidden, se.source into s
   from public.race_sims rs join public.races ra on ra.id = rs.race_id join public.seasons se on se.id = ra.season_id
   where rs.id = p_sim;
-  if s.id is null or s.hidden or s.source <> 'cmsf1' then return; end if;
+  if s.id is null or s.hidden or s.source <> 'cmsf2' then return; end if;
 
   perform private.make_repair_reports(p_sim);
 

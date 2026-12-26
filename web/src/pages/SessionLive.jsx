@@ -54,7 +54,7 @@ export default function SessionLive({ sim }) {
   const isTest = !!extra.data?.test;
   const highlight = useMemo(() => {
     let followed = [];
-    try { followed = JSON.parse(localStorage.getItem('cmsf1-follow') ?? '[]'); } catch { /* sin storage */ }
+    try { followed = JSON.parse(localStorage.getItem('cmsf2-follow') ?? '[]'); } catch { /* sin storage */ }
     return new Set([...followed, ...(me?.team_id ? [me.team_id] : [])]);
   }, [me?.team_id]);
   const b = base.data;
@@ -117,8 +117,8 @@ export default function SessionLive({ sim }) {
   const top = rows[0]?.best;
 
   // Reloj: "cuánto falta" o "cuánto va" (se recuerda la elección)
-  const [clockMode, setClockMode] = useState(() => { try { return localStorage.getItem('cmsf1-clock') ?? 'left'; } catch { return 'left'; } });
-  const flipClock = () => { const n = clockMode === 'left' ? 'elapsed' : 'left'; setClockMode(n); try { localStorage.setItem('cmsf1-clock', n); } catch { /* sin storage */ } };
+  const [clockMode, setClockMode] = useState(() => { try { return localStorage.getItem('cmsf2-clock') ?? 'left'; } catch { return 'left'; } });
+  const flipClock = () => { const n = clockMode === 'left' ? 'elapsed' : 'left'; setClockMode(n); try { localStorage.setItem('cmsf2-clock', n); } catch { /* sin storage */ } };
   const elapsed = phase === 'live' && cur ? Math.max(0, t - cur.start - pausedBetween(cur.start, t)) : 0;
   // OUT LAP / IN LAP de cada piloto en este momento (la vuelta rápida no lleva etiqueta)
   const byDriverLaps = useMemo(() => lapsByDriver(feed.laps), [feed.laps]);

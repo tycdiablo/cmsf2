@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import Helmet, { HELMET_PATTERNS } from './Helmet';
 
-const blank = { helmet_primary: '#e10600', helmet_secondary: '#f4f4f7', helmet_visor: '#1b1b24', helmet_pattern: 'franja', catchphrase: '', celebration: '', walkout_song: '', rival_id: '' };
+const blank = { helmet_primary: '#007ac9', helmet_secondary: '#f4f4f7', helmet_visor: '#1b1b24', helmet_pattern: 'franja', catchphrase: '', celebration: '', walkout_song: '', rival_id: '' };
 
 /** Editor (Mi cuenta, rol piloto): casco, frase, festejo, canción de entrada y rival. */
 export function FlairEditor({ driver, drivers }) {

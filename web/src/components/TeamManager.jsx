@@ -786,7 +786,7 @@ function TyreChoiceBlock({ d, drivers, onSaved }) {
   };
   const raceName = upcoming.find((r) => r.id === raceId)?.name;
   return (
-    <Block title="Elección de gomas del fin de semana" hint={`Como en la F1: cada piloto lleva ${total} juegos para seco y vos elegís cómo se reparten, con un mínimo de ${DRY.map((k) => `${mins[k] ?? 0} ${TY.find((t) => t[0] === k)[1].toLowerCase()}s`).join(', ')}. Las de lluvia no se eligen. Se cierra 20 minutos antes de la primera sesión del fin de semana. Si no elegís, va el reparto de siempre (${DRY.map((k) => `${base[k] ?? 0} ${TY.find((t) => t[0] === k)[1].toLowerCase()}s`).join(', ')}). Sólo lo ve tu equipo.`}>
+    <Block title="Elección de gomas del fin de semana" hint={`Como en la F2: cada piloto lleva ${total} juegos para seco y vos elegís cómo se reparten, con un mínimo de ${DRY.map((k) => `${mins[k] ?? 0} ${TY.find((t) => t[0] === k)[1].toLowerCase()}s`).join(', ')}. Las de lluvia no se eligen. Se cierra 20 minutos antes de la primera sesión del fin de semana. Si no elegís, va el reparto de siempre (${DRY.map((k) => `${base[k] ?? 0} ${TY.find((t) => t[0] === k)[1].toLowerCase()}s`).join(', ')}). Sólo lo ve tu equipo.`}>
       <div className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 }}>
         <label htmlFor="tcRace">Carrera</label>
         <select id="tcRace" value={raceId ?? ''} onChange={(e) => setRaceId(Number(e.target.value) || null)}>

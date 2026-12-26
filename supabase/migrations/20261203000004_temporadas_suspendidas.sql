@@ -53,7 +53,7 @@ left join adj on adj.season_id = k.season_id and adj.team_id = k.team_id
 left join public.historic_constructor_standings h on h.season_id = k.season_id and h.team_id = k.team_id;
 
 -- La temporada nueva (sin carreras todavía) pasa a ser la 4.
-update public.seasons set number = 4, name = 'Temporada 4' where number = 3 and source = 'cmsf1';
+update public.seasons set number = 4, name = 'Temporada 4' where number = 3 and source = 'cmsf2';
 
 update public.seasons set suspended = true,
   notes = 'Importada de Formula Game Companion. Se suspendió antes de terminar (se corrieron 11 fechas).'

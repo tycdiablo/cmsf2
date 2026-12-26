@@ -133,11 +133,11 @@ create extension if not exists pg_net;
 
 -- Secreto compartido entre la base y la Edge Function. Se genera acá y nunca sale de la base:
 -- la función lo compara con check_cron_secret().
-select vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'cmsf1_cron_secret', 'Llamadas automáticas a simulate-race');
+select vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'cmsf2_cron_secret', 'Llamadas automáticas a simulate-race');
 
 create or replace function public.check_cron_secret(p text)
 returns boolean language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from vault.decrypted_secrets where name = 'cmsf1_cron_secret' and decrypted_secret = p)
+  select exists (select 1 from vault.decrypted_secrets where name = 'cmsf2_cron_secret' and decrypted_secret = p)
 $$;
 revoke execute on function public.check_cron_secret(text) from public, anon, authenticated;
 grant execute on function public.check_cron_secret(text) to service_role;
@@ -146,7 +146,7 @@ create or replace function private.auto_sessions()
 returns void language plpgsql security definer set search_path = '' as $$
 declare r record; v_secret text;
 begin
-  select decrypted_secret into v_secret from vault.decrypted_secrets where name = 'cmsf1_cron_secret';
+  select decrypted_secret into v_secret from vault.decrypted_secrets where name = 'cmsf2_cron_secret';
   for r in
     select rs.* from public.race_sessions rs
     where rs.auto
@@ -157,10 +157,10 @@ begin
   loop
     update public.race_sessions set last_auto_try = now() where race_id = r.race_id and session = r.session;
     perform net.http_post(
-      url := 'https://ksbhhczhjxorextqynjc.supabase.co/functions/v1/simulate-race',
+      url := 'https://irhcbafjxzlmvxzjebpc.supabase.co/functions/v1/simulate-race',
       headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', v_secret),
       body := jsonb_build_object('race_id', r.race_id, 'session', r.session, 'auto', true)
     );
   end loop;
 end $$;
-select cron.schedule('cmsf1-auto-sessions', '* * * * *', $$select private.auto_sessions()$$);
+select cron.schedule('cmsf2-auto-sessions', '* * * * *', $$select private.auto_sessions()$$);

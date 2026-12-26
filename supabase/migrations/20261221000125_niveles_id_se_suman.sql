@@ -34,7 +34,7 @@ end $function$;
 do $$
 declare s smallint; t record; n int;
 begin
-  select id into s from public.seasons where source = 'cmsf1' and not hidden order by id desc limit 1;
+  select id into s from public.seasons where source = 'cmsf2' and not hidden order by id desc limit 1;
   update public.rd_projects set status = 'instalada'
   where season_id = s and status = 'cancelada' and installed_at is not null;
   get diagnostics n = row_count;

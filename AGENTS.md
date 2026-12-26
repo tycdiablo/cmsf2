@@ -1,7 +1,20 @@
-# CM'S F1 — Guía para agentes de código (OpenCode, Claude, etc.)
+# CM'S F2 — Guía para agentes de código (OpenCode, Claude, etc.)
 
-Campeonato simulado de F1 entre community managers argentinos. Web en React (Vite) + Supabase. Todo el texto
+Campeonato simulado de F2 entre community managers argentinos. Web en React (Vite) + Supabase. Todo el texto
 de la página y las respuestas al usuario van en **español rioplatense** (vos, tenés). Sin "che" ni "boludo".
+
+## Esta es la página de la F2 (leer primero)
+Copia de CM'S F1 (commit `a7c9e7e`) con su propia base, su propio repo y su propio sitio. **Nunca apuntarla a la base ni al
+repo de la F1.** El historial de abajo es el de la F1 y describe cómo funciona todo; esto es lo que cambia acá:
+- **Color**: `--brand` / `--brand-ink` (azul `#007ac9`) es el color de la página. `--red` queda sólo para alertas (bandera roja, peligro, abandonos).
+- **Ritmo**: los tiempos base de los circuitos son los de la F1 × 1,14 (mig 152) y la física de `web/src/lib/telemetry.js` es la de un F2
+  (`VMAX`, potencia, carga y freno). `LAP_REF` en `web/src/sim/live.js` es la vuelta de referencia del desgaste. Después de tocar el motor:
+  `npm run sync:engine --script-shell "C:/Program Files/Git/bin/bash.exe"` en Windows.
+- **Base**: las migraciones 1–151 son las de la F1 y la `20261226000152_arranque_f2.sql` vacía sus datos (se frena si la base ya tiene cuentas).
+  Para aplicarlas todas en una misma conexión hay que correr `discard temp` entre una y otra.
+- **Todo a confirmar**: equipos, pilotos, calendario y motores los cargan los admins desde el Panel.
+- **No está** el simulador 3D (tenía los autos de la F1): `/simulador` usa la versión simple. Tampoco el video de la previa ni los relatos de cada GP.
+- **Acceso entre páginas**: `OTRA_LIGA` en `web/src/components/Layout.jsx`, sólo para admins.
 
 ## Dónde está cada cosa
 - `web/` — la página (React + Vite). `npm install`, `npm run dev`, `npm run build` (siempre compilar antes de subir).
@@ -14,15 +27,15 @@ de la página y las respuestas al usuario van en **español rioplatense** (vos, 
   - `src/components/DriverSuggestionsReview.jsx` — bandeja del jefe para aprobar/rechazar lo que propone cada piloto.
   - `src/components/SocialPost.jsx` — posteo con me gusta, favoritos y comentarios.
   - `src/lib/sessionClock.js` — reloj de prácticas/qualy con banderas rojas (el reloj se detiene).
-  - `src/sim/rt.js` — **motor en tiempo real paso a paso** (`cmsf1-rt/1`, el que usan las sesiones nuevas con el interruptor `rt_engine`) y `src/sim/live.js` —
-    motor anterior (`cmsf1-sim/9`), del que rt.js toma piezas (`kit`). Después de tocar cualquiera: `npm run sync:engine`.
+  - `src/sim/rt.js` — **motor en tiempo real paso a paso** (`cmsf2-rt/1`, el que usan las sesiones nuevas con el interruptor `rt_engine`) y `src/sim/live.js` —
+    motor anterior (`cmsf2-sim/9`), del que rt.js toma piezas (`kit`). Después de tocar cualquiera: `npm run sync:engine`.
   - `public/tracks/` — circuitos en 3D (`tracks.json` + `sakhir.glb`). Scripts para agregar otro: `scripts/circuito-3d/LEEME.md`.
   - `public/models/` — modelo 3D del auto y plantilla de livery.
   - `public/sounds/engine/` — sonido de motor real (V8). Ver `LEEME.md` ahí: `engine.json` + loops `.ogg`.
 - `supabase/migrations/` — migraciones SQL numeradas (la última es `20261226000151_records_simulador.sql`, aplicada el 25/12).
 - `supabase/functions/` — Edge Functions: `live-tick`, `simulate-race`, `generate-news`, `press-room`, `ai-assist`.
   Se despliegan con un `index.ts` mínimo que importa el código del repo desde jsdelivr fijado a un commit.
-- Proyecto de Supabase: `ksbhhczhjxorextqynjc`.
+- Proyecto de Supabase: `irhcbafjxzlmvxzjebpc`.
 
 ## Cómo se publica
 1. Commit en la rama de trabajo.
@@ -98,10 +111,10 @@ de la página y las respuestas al usuario van en **español rioplatense** (vos, 
   `heights_m` (alturas en metros) y bordes. El piso del mapa baja si el modelo está por debajo de 0.
 - **HUD del 3D (pack de transmisión del usuario)** en `web/src/huds/` (TS, sin dependencias): torre + tarjeta de sectores
   (`F1LeaderboardHud`), halo en la onboard (`HaloTelemetryHud`), velocímetro circular (`F1CircularDialHud`), vuelta rápida
-  y radio. Adaptado: equipos de la liga (`registerHudTeams`, logos de `teams.logo_url`), logo de CM'S F1 en vez de
+  y radio. Adaptado: equipos de la liga (`registerHudTeams`, logos de `teams.logo_url`), logo de CM'S F2 en vez de
   F1/FIA, sin escudos de escuderías reales, textos en castellano, y la fuente "Formula1" apunta a las del sitio
   (NO se publican las fuentes oficiales). `.map3d-view .f1-*` en `styles.css` los mete dentro del recuadro del mapa.
-  "⚙ Personalizar" (`localStorage` 'cmsf1-3d-prefs'): qué HUD se ve, columna de la torre, etiquetas, director,
+  "⚙ Personalizar" (`localStorage` 'cmsf2-3d-prefs'): qué HUD se ve, columna de la torre, etiquetas, director,
   vibración, calidad, árboles, autos que suenan y Doppler. Las páginas pasan en `carsRef` `gapMs`, `intMs`, `down`,
   `downInt`, `tyre`, `age` y el mapa recibe `totalLaps`. El motor sintetizado se sirve desde `public/audio/engine-worklet.js`
   (copia de `src/lib/engineWorklet.js`: si se cambia uno, regenerar el otro).
@@ -121,7 +134,7 @@ de la página y las respuestas al usuario van en **español rioplatense** (vos, 
   y botón del minimapa ocultables (⚙ en el mapa), torre por defecto angosta con abreviaturas, edición con el dedo.
 
 - **Sepang 3D** (14/12): modelo nuevo del usuario (`public/tracks/sepang.glb`, 10,5 MB, crédito CC BY 4.0 en `tracks.json`),
-  trazado rehecho sobre el asfalto (mig 106, aplicada). Logos de marcas reales tapados con el de CM'S F1.
+  trazado rehecho sobre el asfalto (mig 106, aplicada). Logos de marcas reales tapados con el de CM'S F2.
 - **Silly season** (mig 105, aplicada): `driver_moves`, lo cargan los admins desde Mercado → "Registrar un movimiento".
   No mueve plata ni cambia el equipo del piloto.
 - **Mi equipo → Unidad de potencia** (`PowerUnitBlock` en `TeamManager.jsx`): proveedor, unidades usadas vs `pu_limit`,
@@ -191,7 +204,7 @@ de la página y las respuestas al usuario van en **español rioplatense** (vos, 
   los equipos en «Lo decido yo» arrancan cada sesión así (simulate-race inserta la orden `manual` a los 0 ms).
 - **Animaciones** (`lib/anim.js`, `components/AnimPrefs.jsx`): por sección (página, tarjetas, listas, chat, botones,
   en vivo, menú), en el pie y en Mi cuenta. En las páginas en vivo las filas no se animan (cambian de lugar).
-- **Mapa 2D de la transmisión** (`Live.jsx` → `TrackMap`, ⚙ arriba a la derecha, `localStorage` 'cmsf1-2d-prefs'):
+- **Mapa 2D de la transmisión** (`Live.jsx` → `TrackMap`, ⚙ arriba a la derecha, `localStorage` 'cmsf2-2d-prefs'):
   DRS (mig 113: `live_positions` trae `drs`), diferencia, ▲▼, cronómetro de boxes, aro azul con bandera azul, Safety
   Car, tramo amarillo, carteles de dirección, última vuelta, color de goma (apagado) y viento (apagado).
   Segunda tanda: box de cada equipo, sectores del auto elegido, calle de boxes limitada, zoom al auto (🔍) y a la meta,
@@ -263,7 +276,7 @@ de la página y las respuestas al usuario van en **español rioplatense** (vos, 
 
 - **Previa automática** (`Live.jsx`: `PREVIA_FROM`, `useAutoPrevia`): en `/vivo` se abre sola 3 min 50 s antes de la largada y termina antes del último
   minuto (vuelta de formación); el que entra tarde la agarra desde el cartel, el circuito o la grilla. Si el navegador no deja sonar, sigue muda
-  con botón «Activar sonido». Se apaga con la casilla de esa pantalla (`cmsf1-previa-auto`). La carrera tiene que estar armada 4+ min antes
+  con botón «Activar sonido». Se apaga con la casilla de esa pantalla (`cmsf2-previa-auto`). La carrera tiene que estar armada 4+ min antes
   (`lead_minutes`). Además `/vivo` abierta detecta sola (cada 20 s) cuando se arma o reanuda una sesión.
 
 - **I+D: los niveles se suman** (mig 125): `rd_install_core` ya no cancela el nivel anterior de la misma pieza (el catálogo
@@ -345,7 +358,7 @@ de la página y las respuestas al usuario van en **español rioplatense** (vos, 
 - **Automático inteligente** (`auto_brain_v1` en `live.js`, sólo sesiones nuevas): sin estrategia del jefe calcula el plan óptimo con el desgaste real (`bestRest`), con Safety Car / VSC
   para sólo si gana tiempo, cambia antes de que reviente la goma y reparte los juegos (`brainSet`): en práctica usa los usados y guarda blandos para la Q3 (`KEEP_NEW`). En «Lo decido yo», si
   nadie sacó el auto y no tiene tiempo en el segmento, sale solo al final. Respeta la estrategia del jefe y el límite de gomas nuevas.
-- **Jefe IA completo** (mig 138): `private.ai_boss_manage()` (cron `cmsf1-ai-boss-manage`, 3 veces por hora, nunca con una sesión en vivo) actúa con la cuenta de jefe de `private.ai_bosses.user_id`
+- **Jefe IA completo** (mig 138): `private.ai_boss_manage()` (cron `cmsf2-ai-boss-manage`, 3 veces por hora, nunca con una sesión en vivo) actúa con la cuenta de jefe de `private.ai_bosses.user_id`
   por las RPC normales: gomas del finde, motor y chasis gastados (sin pasar `pu_limit`), hasta 3 proyectos de I+D. Diario en `private.ai_boss_log` (privado del equipo: no mostrarlo). El setup sigue en
   `ai_boss_tick`. Gasta plata de ese equipo. Para frenarlo: `update private.ai_bosses set enabled = false`.
 - **Transmisión por WebSocket** (mig 139, interruptor `realtime`, PRENDIDO: probado el 24/12 en una práctica real de la temporada oculta, 30 mensajes sin huecos e iguales a la consulta): `live-tick` manda cada guardado al canal privado `live:<sim>` (sólo lectura, los mismos datos
@@ -397,7 +410,7 @@ de la página y las respuestas al usuario van en **español rioplatense** (vos, 
   función del tiempo (`frame(t, D, ui, W, H)`) y `Previa.jsx` la maneja con la duración del relato. Mapas reales de 30 circuitos en `public/previa/mapas/` (`scripts/previa-3d/LEEME.md`); el resto se arma con el trazado.
   Crédito de OpenStreetMap obligatorio en esa escena. Retratos: `placa_photos` (o casco y buzo del equipo). Sin WebGL va una versión plana. Horarios de entrada tarde en `PREVIA_FROM`. Audios de Portimão: `gp/portimao-*.mp3`.
 
-- **Previa más liviana** (24/12): `previa3d/index.js` elige cuántos píxeles dibuja (`Q`) y baja sola si los cuadros llegan tarde (`pace`, se recuerda en `cmsf1-previa-q`); tope de 60 cuadros. `prepare()` dibuja un cuadro de verdad por adelantado.
+- **Previa más liviana** (24/12): `previa3d/index.js` elige cuántos píxeles dibuja (`Q`) y baja sola si los cuadros llegan tarde (`pace`, se recuerda en `cmsf2-previa-q`); tope de 60 cuadros. `prepare()` dibuja un cuadro de verdad por adelantado.
   En `util.js`, franjas, tramas y textos con sombra se dibujan una vez y se estampan sin reescalar (`paste`). Mientras está abierta, `lib/cover.js` oculta la página de atrás y baja su reloj a 2 por segundo.
 - **Placas**: «Breaking» usa las medidas de poodrig.github.io/ImageCreator (la que pidió el usuario): dos colores lisos, foto cortada en diagonal, franjas `BREAKING`, «R» cuadrada (`R_ALT`, ss04) y textos a la derecha en 1040. Sin foto propia, el piloto va sobre un gris de estudio. Cada foto tiene encuadre (`FRAMES`), tamaño y recorte, que se recuerdan por placa y piloto en el navegador; `accent` cambia el color
   del logo (y de las líneas en «Ganador»). Foto nueva `brazos` en `placa_photos`: es la que usa la grilla de la previa (`retrato`).

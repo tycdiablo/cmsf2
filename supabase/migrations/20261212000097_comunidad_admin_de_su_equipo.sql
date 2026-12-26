@@ -6,7 +6,7 @@ drop policy if exists "social edita su equipo u oficial" on public.social_posts;
 create policy "social edita su equipo u oficial" on public.social_posts for update to authenticated
   using (((select private.my_role()) = 'jefe' and team_id = (select private.my_team()))
       or ((select private.is_admin()) and (team_id = (select private.my_team())
-          or team_id = (select id from public.teams where slug = 'cmsf1'))))
+          or team_id = (select id from public.teams where slug = 'cmsf2'))))
   with check (((select private.my_role()) = 'jefe' and team_id = (select private.my_team()))
       or ((select private.is_admin()) and (team_id = (select private.my_team())
-          or team_id = (select id from public.teams where slug = 'cmsf1'))));
+          or team_id = (select id from public.teams where slug = 'cmsf2'))));

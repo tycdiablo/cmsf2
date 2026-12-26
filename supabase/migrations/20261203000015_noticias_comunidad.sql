@@ -35,10 +35,10 @@ create or replace function private.request_news(p_race smallint, p_kind text)
 returns void language plpgsql security definer set search_path = '' as $$
 declare v_secret text;
 begin
-  select decrypted_secret into v_secret from vault.decrypted_secrets where name = 'cmsf1_cron_secret';
+  select decrypted_secret into v_secret from vault.decrypted_secrets where name = 'cmsf2_cron_secret';
   if v_secret is null then return; end if;
   perform net.http_post(
-    url := 'https://ksbhhczhjxorextqynjc.supabase.co/functions/v1/generate-news',
+    url := 'https://irhcbafjxzlmvxzjebpc.supabase.co/functions/v1/generate-news',
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', v_secret),
     body := jsonb_build_object('race_id', p_race, 'kind', p_kind),
     timeout_milliseconds := 120000

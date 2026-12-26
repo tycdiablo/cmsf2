@@ -154,4 +154,4 @@ begin
   execute nw;
 end $$;
 
-select cron.schedule('cmsf1-ai-boss-manage', '7,27,47 * * * *', $$select private.ai_boss_manage()$$);
+select cron.schedule('cmsf2-ai-boss-manage', '7,27,47 * * * *', $$select private.ai_boss_manage()$$);

@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 
-const KEY = 'cmsf1-recarga';
+const KEY = 'cmsf2-recarga';
 /** ¿El error es de un pedazo de la página que ya no existe (se publicó una versión nueva con la pestaña abierta)? */
 export const isChunkError = (e) => /dynamically imported module|Importing a module script failed|Failed to fetch|Unable to preload|ChunkLoadError/i.test(String(e?.message ?? e));
 /** Recarga una sola vez por minuto, para no quedar en un bucle si lo que falla es la conexión. */

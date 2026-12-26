@@ -18,7 +18,7 @@ const money = (n) => `$ ${(Number(n || 0) / 1e6).toFixed(2)} M`;
 
 /** Texto para WhatsApp de los informes de un equipo en una carrera. */
 function waText(team, race, list, driver) {
-  const lines = [`🔧 *CM'S F1 · Reparaciones · ${race?.name ?? ''}*`, `*${team?.name ?? 'Equipo'}*`, ''];
+  const lines = [`🔧 *CM'S F2 · Reparaciones · ${race?.name ?? ''}*`, `*${team?.name ?? 'Equipo'}*`, ''];
   let total = 0;
   for (const r of list) {
     lines.push(`• *${driver(r.driver_id)}* (V${r.lap ?? '?'}) · ${KIND[r.kind] ?? r.kind}`);

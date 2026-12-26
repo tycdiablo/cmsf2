@@ -67,7 +67,7 @@ function Composer({ me, teams, fixedTeam, onPosted }) {
   return (
     <form className="panel pad form social-composer" onSubmit={submit} ref={formRef}>
       <div className="social-composer-title">{team && <LogoPlate team={team} small />}<div><h2 className="h3" style={{ margin: 0 }}>Publicar como {team?.name ?? 'equipo'}</h2><p className="faint" style={{ margin: 0 }}>Texto, fotos y videos: hasta 10 archivos por posteo (carrusel), 50 MB cada uno.</p></div></div>
-      {canChoose && <div className="field"><label htmlFor="social-team">Equipo que publica</label><select id="social-team" required value={teamId} onChange={(e) => setTeamId(e.target.value)}><option value="">Elegí un equipo…</option>{teams.filter((t) => t.active || t.slug === 'cmsf1').map((t) => <option key={t.id} value={t.id}>{t.slug === 'cmsf1' ? `${t.name} (organización)` : t.name}</option>)}</select></div>}
+      {canChoose && <div className="field"><label htmlFor="social-team">Equipo que publica</label><select id="social-team" required value={teamId} onChange={(e) => setTeamId(e.target.value)}><option value="">Elegí un equipo…</option>{teams.filter((t) => t.active || t.slug === 'cmsf2').map((t) => <option key={t.id} value={t.id}>{t.slug === 'cmsf2' ? `${t.name} (organización)` : t.name}</option>)}</select></div>}
       <div className="field"><label htmlFor="social-body">¿Qué está pasando en el equipo?</label><textarea id="social-body" rows={3} maxLength={3000} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Contá novedades, festejos, la previa o lo que quieras compartir…" /></div>
       <div className="field"><label htmlFor="social-file">Fotos o videos (opcional, hasta 10: carrusel)</label><input id="social-file" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime" onChange={(e) => setFiles([...e.target.files ?? []])} /></div>
       {previews.length > 0 && (
@@ -122,14 +122,14 @@ export default function Community() {
   const liked = new Set((q.data?.likes ?? []).map((x) => x.post_id));
   const favorites = new Set((q.data?.favorites ?? []).map((x) => x.post_id));
   const posts = q.data?.posts ?? [];
-  const orgTeam = base.data.teams.find((t) => t.slug === 'cmsf1');
+  const orgTeam = base.data.teams.find((t) => t.slug === 'cmsf2');
   const activeTeams = orgTeam ? [orgTeam, ...base.data.teams.filter((t) => t.active)] : base.data.teams.filter((t) => t.active);
 
   return (
     <>
       {profileTeam ? (
-        <header className="team-hero" style={teamVars(profileTeam)}><div className="wrap"><div><p className="kicker" style={{ color: '#a3a3b5' }}><Link to="/comunidad">Comunidad</Link> · Perfil del equipo</p><h1 className="h1">{profileTeam.name}</h1><p style={{ color: '#c9c9d6', marginBottom: 0 }}>{profileTeam.base ?? 'CM\'S F1'} · {posts.length} posteo{posts.length === 1 ? '' : 's'}</p></div><LogoPlate team={profileTeam} /></div></header>
-      ) : <PageHead title="Comunidad"><p className="lede">La voz de los equipos, adentro de CM’S F1. Novedades, fotos, videos y charla con la comunidad.</p></PageHead>}
+        <header className="team-hero" style={teamVars(profileTeam)}><div className="wrap"><div><p className="kicker" style={{ color: '#a3a3b5' }}><Link to="/comunidad">Comunidad</Link> · Perfil del equipo</p><h1 className="h1">{profileTeam.name}</h1><p style={{ color: '#c9c9d6', marginBottom: 0 }}>{profileTeam.base ?? 'CM\'S F2'} · {posts.length} posteo{posts.length === 1 ? '' : 's'}</p></div><LogoPlate team={profileTeam} /></div></header>
+      ) : <PageHead title="Comunidad"><p className="lede">La voz de los equipos, adentro de CM’S F2. Novedades, fotos, videos y charla con la comunidad.</p></PageHead>}
       <div className="wrap section" style={{ paddingTop: 20 }}>
         {profileTeam?.history && <div className="prose social-profile-bio">{paragraphs(profileTeam.history).slice(0, 2).map((p, i) => <p key={i}>{p}</p>)}</div>}
         <div className="social-layout">

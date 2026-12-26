@@ -133,7 +133,7 @@ Notas:
 - Los autos del dashboard salen del mismo cálculo de posiciones del mapa 2D.
 - Sin SVG de circuito se usa el trazado de referencia/provisorio, y también en la vista 3D.
 
-## CM'S F1 Simulador — estado al 24/12/2026
+## CM'S F2 Simulador — estado al 24/12/2026
 - Publicado: versión propia de LibreCorsa en `/simulador-juego` (código y explicación en `simulador/LEEME.md`), con los 33 circuitos de la liga y las liveries de los equipos.
 - Falta: liveries reales sobre el LC26 (hoy van colores, número y nombre), sonido propio del LC26 (el original no se puede copiar: usa el del LC25), servidor de tiempos de vuelta y probarlo con un volante real.
 - El paquete viejo para la app de escritorio sigue en `web/public/paquete-simulador/` (`scripts/simulador/`).

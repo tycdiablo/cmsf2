@@ -4,12 +4,12 @@
 export const GUIDES = [
   {
     slug: 'por-que-no-se-puede-amanar',
-    title: '¿Por qué CM\'S F1 no se puede amañar?',
+    title: '¿Por qué CM\'S F2 no se puede amañar?',
     short: 'Por qué no se puede amañar',
-    text: `*¿Por qué CM'S F1 no se puede amañar?* 🏁
+    text: `*¿Por qué CM'S F2 no se puede amañar?* 🏁
 
-*Primero, qué es CM'S F1*
-Es un campeonato de Fórmula 1 simulado entre community managers. Las carreras no se corren con un joystick: las corre un simulador en el servidor, con los pilotos, sus valoraciones y los autos que cada equipo fue desarrollando. Después se transmiten en vivo en la página, para todos al mismo tiempo.
+*Primero, qué es CM'S F2*
+Es un campeonato de Fórmula 2 simulado entre community managers. Las carreras no se corren con un joystick: las corre un simulador en el servidor, con los pilotos, sus valoraciones y los autos que cada equipo fue desarrollando. Después se transmiten en vivo en la página, para todos al mismo tiempo.
 
 La pregunta lógica es: *¿y quién me asegura que un admin no toca el resultado?* Acá va la respuesta honesta.
 
@@ -49,7 +49,7 @@ No te pedimos que confíes en nosotros: los cambios quedan escritos y los puede 
     slug: 'guia-jefes-y-pilotos',
     title: 'Guía para jefes de equipo y pilotos',
     short: 'Jefes y pilotos',
-    text: `*Guía de CM'S F1 para jefes de equipo y pilotos* 🏎️
+    text: `*Guía de CM'S F2 para jefes de equipo y pilotos* 🏎️
 
 *1. Creá tu cuenta*
 Entrá a la página → *Ingresar* → *Crear cuenta*. Poné tu nombre, mail, una contraseña y el *código de invitación* que te pasó un admin.
@@ -104,7 +104,7 @@ Dudas: preguntá en el grupo o a un admin. ¡Suerte! 🏁`,
     slug: 'guia-admin',
     title: 'Guía para el admin',
     short: 'Admins',
-    text: `*Guía del panel admin de CM'S F1* 🛠️
+    text: `*Guía del panel admin de CM'S F2* 🛠️
 
 Entrás con tu cuenta y tocás *Panel* arriba a la derecha. Todo lo que cambies queda en el registro público (*Transparencia*).
 

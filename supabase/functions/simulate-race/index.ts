@@ -7,8 +7,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2.49.1';
 import { simulate, commitHash, outputHash, ENGINE_VERSION } from './engine.js';
 import { trazado } from './trazados.js';
 
-const LIVE_ENGINE = 'cmsf1-sim/9'; // motor en tiempo real (web/src/sim/live.js), lo corre la función live-tick
-const STEP_ENGINE = 'cmsf1-rt/1'; // motor paso a paso (web/src/sim/rt.js), con el interruptor rt_engine
+const LIVE_ENGINE = 'cmsf2-sim/9'; // motor en tiempo real (web/src/sim/live.js), lo corre la función live-tick
+const STEP_ENGINE = 'cmsf2-rt/1'; // motor paso a paso (web/src/sim/rt.js), con el interruptor rt_engine
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -214,7 +214,7 @@ Deno.serve(async (req) => {
     const air = Math.round((14 + rnd() * 18) * 10) / 10;
 
     // Duración de prácticas y tandas de la clasificación (en tiempo de sesión)
-    const baseLap = Math.round(Number(circuit.base_lap_s ?? 90) * 1000);
+    const baseLap = Math.round(Number(circuit.base_lap_s ?? 103) * 1000);
     const dur = (sess?.duration_min ?? (session.startsWith('practica') ? 20 : 18)) * 60000;
     const avail = Math.max(6 * baseLap, dur - 2 * 60000 - 3 * baseLap);
     const format = session.startsWith('practica') ? { duration_ms: dur }
@@ -240,7 +240,7 @@ Deno.serve(async (req) => {
       }
       for (const u of usage ?? []) { tyreSets[u.driver_id] = u.new_left; tyreUsed[u.driver_id] = u.used; }
     }
-    // Cupo de juegos nuevos que se pueden estrenar en esta sesión (como en la F1)
+    // Cupo de juegos nuevos que se pueden estrenar en esta sesión (como en la F2)
     const newMax = live && tyreFlag?.enabled ? settings.tyre_new_limits?.[session] : null;
     // Tandas largas de las prácticas: en carrera (y sprint) cada piloto cuida mejor los compuestos que probó
     let prep: any, practice: any;

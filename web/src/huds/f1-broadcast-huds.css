@@ -518,7 +518,7 @@ body.tv-mode-active .f1-lb-root {
 }
 
 .f1-lb-pos.is-p1 {
-  background: #e10600;
+  background: #007ac9;
   color: #ffffff;
   font-weight: 700;
   border-radius: 0;
@@ -958,7 +958,7 @@ body.tv-mode-active .f1-lb-root {
   bottom: 6px;
   padding: 2px 6px;
   background: rgba(9, 12, 18, 0.78);
-  border-left: 2px solid #e10600;
+  border-left: 2px solid #007ac9;
   color: #f8fafc;
   font-family: var(--f1-font-display);
   font-size: 8.5px;
@@ -997,7 +997,7 @@ body.tv-mode-active .f1-lb-root {
 }
 
 .f1-lb-minicam-close:hover {
-  background: #e10600;
+  background: #007ac9;
 }
 
 .f1-lb-elim-bar {
@@ -2112,7 +2112,7 @@ body.tv-mode-active .f1-pit-root.dock-collapsed {
 
 .f1-pit-header {
   background: #090a0e;
-  color: #e10600;
+  color: #007ac9;
   font-family: var(--f1-font-display);
   font-size: 13.5px;
   font-weight: 700;
@@ -2315,7 +2315,7 @@ body[data-battle-gap-active='on'] .f1-start-root.dock-collapsed {
 .f1-start-accent {
   height: 3.5px;
   width: 100%;
-  background: #e10600;
+  background: #007ac9;
 }
 
 .f1-start-header {
@@ -2947,7 +2947,7 @@ body[data-battle-gap-active='on'] .f1-start-root.dock-collapsed {
   right: 0;
   bottom: 0;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #e10600, #facc15, transparent);
+  background: linear-gradient(90deg, transparent, #007ac9, #facc15, transparent);
   animation: f1BroadcastSheen calc(1.3s * var(--f1-anim-scale, 1)) linear infinite;
 }
 

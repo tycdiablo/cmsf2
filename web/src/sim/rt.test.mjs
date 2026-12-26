@@ -1,4 +1,4 @@
-// Pruebas del motor en tiempo real paso a paso (cmsf1-rt/1).  Uso: node src/sim/rt.test.mjs
+// Pruebas del motor en tiempo real paso a paso (cmsf2-rt/1).  Uso: node src/sim/rt.test.mjs
 import { makeRng } from './live.js';
 import { initState, advance, runAll, toOutput, makeRnd, pathOf, radar, ENGINE_VERSION } from './rt.js';
 
@@ -158,4 +158,12 @@ for (const [i, cfg] of [{}, { rain: 95 }, { kind: 'lento' }, { kind: 'velocidad'
   }
   if (sc < 5 || vsc < 5) fail(`pocos casos (${sc} SC, ${vsc} VSC)`);
   ok(`fin de Safety Car (${sc}) y VSC (${vsc}): avisado antes y relanzada con el líder`);
+}
+// Ritmo de F2: con el tiempo base de la F2 (F1 × 1,14) las vueltas de carrera duran eso más y sigue terminando la misma cantidad de autos
+{
+  const run = (base) => { let t = 0, n = 0, fin = 0; for (let s = 1; s <= 12; s++) { const input = makeInput({ laps: 14 }); input.circuit.base_lap_ms = base; const o = runAll(input, rnd(s + 500), []);
+    const m = o.laps.map((l) => l.lap_ms).filter(Boolean).sort((a, b) => a - b); t += m[m.length >> 1]; n++; fin += o.results.filter((r) => !r.dnf && r.status !== 'dnf').length; } return { med: t / n, fin }; };
+  const f1 = run(90000), f2 = run(102600), k = f2.med / f1.med;
+  if (k < 1.11 || k > 1.17) fail(`las vueltas de F2 deberían ser ~14 % más largas (${k.toFixed(3)})`);
+  ok(`ritmo de F2: vuelta mediana ${(f1.med / 1000).toFixed(1)} s → ${(f2.med / 1000).toFixed(1)} s (+${((k - 1) * 100).toFixed(1)} %), terminan ${f1.fin} y ${f2.fin} autos`);
 }

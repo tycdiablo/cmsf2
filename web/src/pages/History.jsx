@@ -3,7 +3,7 @@ import { useBase, championsOf, teamIn } from '../lib/data';
 import { useQuery, must } from '../lib/useQuery';
 import { supabase } from '../lib/supabase';
 import { fmtPts } from '../lib/format';
-import { Loading, ErrorBox, PageHead, Pos } from '../components/ui';
+import { Loading, ErrorBox, Empty, PageHead, Pos } from '../components/ui';
 
 export default function History() {
   const base = useBase();
@@ -22,8 +22,9 @@ export default function History() {
 
   return (
     <>
-      <PageHead title="Historia"><p className="lede">Las temporadas que se corrieron en Formula Game Companion, antes de que CM&#8217;S F1 simulara sus propias carreras.</p></PageHead>
+      <PageHead title="Historia"><p className="lede">Las temporadas terminadas de CM&#8217;S F2, con sus campeones y sus tablas.</p></PageHead>
       <div className="wrap section" style={{ paddingTop: 16 }}>
+        {!seasons.length && <Empty title="La historia arranca con la primera temporada">Cuando termine, queda acá con sus campeones y todos los resultados.</Empty>}
         <div className="grid">
           {seasons.map((s) => {
             const d = q.data.ds.filter((x) => x.season_id === s.id).sort((a, c) => c.points - a.points).slice(0, 3);

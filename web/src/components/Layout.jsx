@@ -36,13 +36,16 @@ const MORE = [
   ['/herramientas', 'Herramientas'],
 ];
 
+/** La página de la otra categoría: el acceso lo ven sólo los admins. */
+export const OTRA_LIGA = 'https://cms-f1.netlify.app';
+
 function useTheme() {
   const [theme, setTheme] = useState(() => {
-    try { return localStorage.getItem('cmsf1-theme'); } catch { return null; }
+    try { return localStorage.getItem('cmsf2-theme'); } catch { return null; }
   });
   useEffect(() => {
     if (theme) document.documentElement.dataset.theme = theme;
-    try { if (theme) localStorage.setItem('cmsf1-theme', theme); } catch { /* sin storage */ }
+    try { if (theme) localStorage.setItem('cmsf2-theme', theme); } catch { /* sin storage */ }
   }, [theme]);
   const effective = theme ?? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
   return [effective, () => setTheme(effective === 'dark' ? 'light' : 'dark')];
@@ -71,7 +74,7 @@ export default function Layout() {
       <TopCountdown />
       <header className="top">
         <div className="wrap">
-          <Link to="/" className="brand" aria-label="CM'S F1, inicio"><Logo /></Link>
+          <Link to="/" className="brand" aria-label="CM'S F2, inicio"><Logo /></Link>
           <nav className="nav" aria-label="Principal">
             {LINKS.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
           </nav>
@@ -85,6 +88,7 @@ export default function Layout() {
           {(isBoss(me) || me?.deleg) && <Link className="icon-btn" to="/mi-equipo">Mi equipo</Link>}
           {me?.role === 'piloto' && me?.driver_id && <Link className="icon-btn" to="/mi-piloto">Mi piloto</Link>}
           {isAdmin && <Link className="icon-btn" to="/admin">Panel</Link>}
+          {isAdmin && <a className="icon-btn otra-liga" href={OTRA_LIGA} title="Ir a la página de CM'S F1">F1</a>}
           <Link className="icon-btn" to="/cuenta">{session ? (me?.display_name?.split(' ')[0] ?? 'Cuenta') : 'Ingresar'}</Link>
           <button className="icon-btn burger" aria-expanded={open} aria-controls="drawer" aria-label="Menú" onClick={() => setOpen(!open)}>
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
@@ -100,6 +104,7 @@ export default function Layout() {
         {(isBoss(me) || me?.deleg) && <NavLink to="/mi-equipo">Mi equipo</NavLink>}
         {me?.role === 'piloto' && me?.driver_id && <NavLink to="/mi-piloto">Mi piloto</NavLink>}
         {isAdmin && <NavLink to="/admin">Panel admin</NavLink>}
+        {isAdmin && <a href={OTRA_LIGA}>Ir a CM&#8217;S F1</a>}
       </nav>
       <main id="main">
         {/* La página entra con un fundido (se apaga en Animaciones, abajo de todo) */}
@@ -112,7 +117,7 @@ export default function Layout() {
           <div>
             <div style={{ width: 120 }}><Logo full /></div>
             <p style={{ maxWidth: '52ch' }}>
-              CM&#8217;S F1 es un campeonato simulado de la comunidad. No tiene relación con la Fórmula 1 ni con la FIA.
+              CM&#8217;S F2 es un campeonato simulado de la comunidad. No tiene relación con la Fórmula 2 ni con la FIA.
               Todo cambio queda en el <Link to="/transparencia">registro público</Link>.
             </p>
           </div>

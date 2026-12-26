@@ -75,7 +75,7 @@ export default function SocialPost({ post, team, session, me, liked, saved, onCh
   // Editar sólo el dueño (jefe de su equipo); un admin-jefe edita los de su equipo, y cualquier
   // admin edita los de la cuenta oficial. Borrar también lo puede hacer un admin (moderación).
   const canEdit = (me?.role === 'jefe' && me?.team_id === post.team_id)
-    || (isAdmin && (me?.team_id === post.team_id || team?.slug === 'cmsf1'));
+    || (isAdmin && (me?.team_id === post.team_id || team?.slug === 'cmsf2'));
   const canDelete = isAdmin || (me?.role === 'jefe' && me?.team_id === post.team_id);
   const paths = pathsOf(post);
   const cur = Math.min(idx, Math.max(0, paths.length - 1));

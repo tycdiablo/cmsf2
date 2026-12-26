@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 
-const SITE = "CM'S F1";
+const SITE = "CM'S F2";
 const clean = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
 
 /**
- * Título de la pestaña: "<lo que estás viendo> | CM'S F1". Sale de un elemento con data-title (si la página
+ * Título de la pestaña: "<lo que estás viendo> | CM'S F2". Sale de un elemento con data-title (si la página
  * lo define) o del primer h1 de la página, y se actualiza cuando la página termina de cargar sus datos.
  */
 export function usePageTitle(pathname) {

@@ -15,7 +15,7 @@ async function trim(cv) {
 
 export function grilla(R, d) {
   const N = d.grid.length, faces = [], logos = d.logos;
-  const red = d.logo ? tint(d.logo, '#ff0a00') : null;
+  const red = d.logo ? tint(d.logo, '#0090ff') : null;
   const ready = (async () => { for (let i = 0; i < N; i++) { const p = d.grid[i], c = canvas(8, 8); try { await drawPlacaF1(c, { type: 'retrato', side: i % 2 ? 'izquierda' : 'derecha', people: [p] }); faces[i] = await trim(c); } catch { /* sin retrato */ } } })();
   const chip = (c, i, x, y, a) => {
     const p = d.grid[i]; if (!p || a <= 0) return; c.save(); c.globalAlpha = a; const w = 150, h = 38;

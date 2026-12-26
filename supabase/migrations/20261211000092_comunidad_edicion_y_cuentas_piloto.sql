@@ -1,12 +1,12 @@
 -- Comunidad: un admin ya no edita posteos de equipos ajenos. Edita sólo el jefe del
--- equipo dueño del posteo; los posteos de la cuenta oficial (slug 'cmsf1') los puede
+-- equipo dueño del posteo; los posteos de la cuenta oficial (slug 'cmsf2') los puede
 -- editar un admin. Borrar sigue igual (dueño o admin, por moderación).
 drop policy if exists "social edita su equipo o admin" on public.social_posts;
 create policy "social edita su equipo u oficial" on public.social_posts for update to authenticated
   using (((select private.my_role()) = 'jefe' and team_id = (select private.my_team()))
-      or ((select private.is_admin()) and team_id = (select id from public.teams where slug = 'cmsf1')))
+      or ((select private.is_admin()) and team_id = (select id from public.teams where slug = 'cmsf2')))
   with check (((select private.my_role()) = 'jefe' and team_id = (select private.my_team()))
-      or ((select private.is_admin()) and team_id = (select id from public.teams where slug = 'cmsf1')));
+      or ((select private.is_admin()) and team_id = (select id from public.teams where slug = 'cmsf2')));
 
 -- Cuentas de jefes/admins que además son pilotos: se les carga su driver_id en el perfil
 -- (sólo si todavía no tienen piloto vinculado). Casos puntuales pedidos:

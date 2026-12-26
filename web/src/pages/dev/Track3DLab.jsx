@@ -35,7 +35,8 @@ export default function Track3DLab() {
   const sim = useMemo(() => {
     if (!b || !circuit) return null;
     // Pilotos y equipos reales de ahora (nombres, colores y logos); si falta alguno, se completa con genéricos
-    const teams = b.teams.filter((t) => t.active && !t.merged_into).slice(0, 11);
+    const own = b.teams.filter((t) => t.active && !t.merged_into).slice(0, 11);
+    const teams = own.length ? own : Array.from({ length: 11 }, (_, i) => ({ id: 90000 + i, name: `A confirmar ${i + 1}`, color_primary: `hsl(${(i * 33 + 200) % 360} 70% 50%)` }));
     const real = b.drivers.filter((d) => d.active && teams.some((t) => t.id === d.team_id));
     const drivers = teams.flatMap((t, k) => {
       const mine = real.filter((d) => d.team_id === t.id).slice(0, 2);
@@ -43,7 +44,7 @@ export default function Track3DLab() {
     });
     const input = {
       engine: ENGINE_VERSION, race: { id: 1, name: 'Laboratorio', round: 1, sprint: false, session: 'carrera' },
-      circuit: { slug, name: circuit.name, laps, real_laps: circuit.laps ?? 50, base_lap_ms: Number(circuit.base_lap_s ?? 90) * 1000, kind: 'mixto', overtaking: 55, pit_loss_ms: 21000, corners: ['la 1'], turns: 12 },
+      circuit: { slug, name: circuit.name, laps, real_laps: circuit.laps ?? 50, base_lap_ms: Number(circuit.base_lap_s ?? 103) * 1000, kind: 'mixto', overtaking: 55, pit_loss_ms: 21000, corners: ['la 1'], turns: 12 },
       weather: { air_c: 24, track_c: 35, wind_kmh: 5, wind_dir: 90, humidity: 40, rain_prob: 0 },
       teams: teams.map((t) => ({ id: t.id, name: t.name })), drivers,
       cars: teams.map((t, k) => ({ team_id: t.id, power: 40 + k * 3, drag: 50, downforce: 45 + k * 2, grip: 50, efficiency: 50, tyre_wear: 50, reliability: 40, pit_crew: 50 })),
@@ -60,7 +61,7 @@ export default function Track3DLab() {
       const last = rows.filter((r) => r.status !== 'dnf').at(-1); if (last) L.push([3 * last.lap, last.total_ms]);
       lines.set(d.id, { L, pits: new Set(rows.filter((r, i) => i > 0 && r.tyre_age === 0).map((r) => r.lap)) });
     }
-    const info = Object.fromEntries(drivers.map((d) => { const t = b.team[d.team_id]; const dd = b.driver[d.id]; return [d.id, { ...d, team: t, color: t?.color_primary ?? '#888', code: dd?.code ?? undefined, num: d.number, helmet3d: dd?.helmet_3d_url }]; }));
+    const info = Object.fromEntries(drivers.map((d) => { const t = b.team[d.team_id] ?? teams.find((x) => x.id === d.team_id); const dd = b.driver[d.id]; return [d.id, { ...d, team: t, color: t?.color_primary ?? '#888', code: dd?.code ?? undefined, num: d.number, helmet3d: dd?.helmet_3d_url }]; }));
     return { input, out, lines, info, end: Math.max(...out.laps.map((r) => r.total_ms)) };
   }, [b, circuit, slug, laps, seed]); // eslint-disable-line react-hooks/exhaustive-deps
 

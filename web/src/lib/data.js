@@ -31,7 +31,7 @@ export function useStandings(seasonId) {
       supabase.from('seasons').select('status, hidden').eq('id', seasonId).maybeSingle().then(must),
       supabase.from('race_results').select('driver_id, team_id, position, races!inner(season_id)').eq('races.season_id', seasonId).eq('session', 'carrera').not('position', 'is', null).then(must).catch(() => []),
     ]);
-    // Desempate como en la F1: con los mismos puntos gana el que tiene más victorias; si siguen iguales, más segundos
+    // Desempate como en la F2: con los mismos puntos gana el que tiene más victorias; si siguen iguales, más segundos
     // puestos, después más terceros, y así (el mejor resultado de la temporada).
     const tally = (key) => {
       const m = new Map();
@@ -92,7 +92,7 @@ export function teamOfDriver(base, driverId, entries) {
 
 /** Campeones de una temporada: los decretados por los admins si los hay, si no el primero de la tabla. */
 export function championsOf(season, ds, cs) {
-  // Desempate como en la F1: puntos, victorias, podios
+  // Desempate como en la F2: puntos, victorias, podios
   const top = (rows) => [...rows].sort((a, b) => b.points - a.points || (b.wins ?? 0) - (a.wins ?? 0) || (b.podiums ?? 0) - (a.podiums ?? 0))[0];
   const d = top(ds.filter((x) => x.season_id === season.id));
   const c = top(cs.filter((x) => x.season_id === season.id));

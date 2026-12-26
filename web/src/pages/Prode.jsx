@@ -40,7 +40,7 @@ export default function Prode() {
                 <p style={{ margin: '0 0 10px' }}>
                   <ShareImageButton label="Compartir el ranking" build={() => ({
                     title: 'Ranking del Prode', subtitle: season?.name ?? '', file: `prode-${season?.name ?? ''}`, columns: ['Carreras', 'Puntos'],
-                    rows: ranking.data.map((r, i) => ({ pos: i + 1, name: r.name, team: r.perfect ? `${r.perfect} ${r.perfect === 1 ? 'podio exacto' : 'podios exactos'}` : '', color: '#e10600', values: [r.races, r.points] })),
+                    rows: ranking.data.map((r, i) => ({ pos: i + 1, name: r.name, team: r.perfect ? `${r.perfect} ${r.perfect === 1 ? 'podio exacto' : 'podios exactos'}` : '', color: '#007ac9', values: [r.races, r.points] })),
                   })} />
                 </p>
                 <div className="table-scroll">

@@ -4,7 +4,7 @@ export const HELMET_PATTERNS = [
   ['cuadros', 'Cuadros'], ['llamas', 'Llamas'], ['bandera', 'Bandera argentina'],
 ];
 
-export default function Helmet({ flair, fallback = '#e10600', number, size = 160, title }) {
+export default function Helmet({ flair, fallback = '#007ac9', number, size = 160, title }) {
   const a = flair?.helmet_primary ?? fallback;
   const b = flair?.helmet_secondary ?? '#f4f4f7';
   const v = flair?.helmet_visor ?? '#1b1b24';

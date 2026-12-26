@@ -40,13 +40,13 @@ export default function Merch() {
 
   return (
     <>
-      <PageHead title="Tienda"><p className="lede">La ropa de los equipos de CM'S F1. Girala, mirala de cerca y marcá «Lo quiero» en lo que te gusta: así se sabe qué es lo más pedido.</p></PageHead>
+      <PageHead title="Tienda"><p className="lede">La ropa de los equipos de CM'S F2. Girala, mirala de cerca y marcá «Lo quiero» en lo que te gusta: así se sabe qué es lo más pedido.</p></PageHead>
       <div className="wrap section merch-page">
         <div className="row" style={{ gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
           <label>Equipo{' '}
             <select value={teamF} onChange={(e) => { setTeamF(e.target.value); setSel(null); }}>
               <option value="">Todos</option>
-              {teamsWith.map((k) => <option key={k} value={k}>{k === 'liga' ? "CM'S F1 (la liga)" : b.team[k]?.name ?? k}</option>)}
+              {teamsWith.map((k) => <option key={k} value={k}>{k === 'liga' ? "CM'S F2 (la liga)" : b.team[k]?.name ?? k}</option>)}
             </select>
           </label>
           <label>Prenda{' '}
@@ -67,7 +67,7 @@ export default function Merch() {
                 <MerchViewer item={merchView(cur, teamOf(cur))} height={420} />
                 <div className="pad">
                   <h2 id="merch-cur" className="h3" style={{ margin: 0 }}>{cur.name}</h2>
-                  <p className="muted" style={{ margin: '4px 0 10px' }}>{MERCH_KINDS[cur.kind]?.label} · {teamOf(cur)?.name ?? "CM'S F1"}{cur.price != null ? ` · ${money(cur.price)}` : ''}</p>
+                  <p className="muted" style={{ margin: '4px 0 10px' }}>{MERCH_KINDS[cur.kind]?.label} · {teamOf(cur)?.name ?? "CM'S F2"}{cur.price != null ? ` · ${money(cur.price)}` : ''}</p>
                   {session
                     ? <button type="button" className={'btn small' + (wants.data?.has(cur.id) ? '' : ' ghost')} disabled={busy} aria-pressed={!!wants.data?.has(cur.id)} onClick={() => toggleWant(cur)}>{wants.data?.has(cur.id) ? '♥ Lo quiero' : '♡ Lo quiero'} · {cur.want_count}</button>
                     : <p className="faint">♥ {cur.want_count} · <Link to="/cuenta">Entrá</Link> para marcar «Lo quiero».</p>}
@@ -84,7 +84,7 @@ export default function Merch() {
                       <span className="merch-swatch big" style={{ background: `linear-gradient(135deg, ${it.color1} 62%, ${it.color2} 62%)` }} aria-hidden="true">
                         {t?.logo_url && <img src={img(t.logo_url, 160)} alt="" loading="lazy" />}
                       </span>
-                      <span className="merch-card-txt"><strong>{it.name}</strong><small className="faint">{MERCH_KINDS[it.kind]?.label} · {t?.name ?? "CM'S F1"}</small><small>♥ {it.want_count}{it.price != null ? ` · ${money(it.price)}` : ''}</small></span>
+                      <span className="merch-card-txt"><strong>{it.name}</strong><small className="faint">{MERCH_KINDS[it.kind]?.label} · {t?.name ?? "CM'S F2"}</small><small>♥ {it.want_count}{it.price != null ? ` · ${money(it.price)}` : ''}</small></span>
                     </button>
                   </li>
                 );

@@ -65,4 +65,4 @@ begin
 end $$;
 
 -- El reloj en vivo corre más seguido: las órdenes se procesan antes (la ventana de seguridad sigue en live-tick)
-select cron.schedule('cmsf1-live-tick', '3 seconds', 'select private.live_kick()');
+select cron.schedule('cmsf2-live-tick', '3 seconds', 'select private.live_kick()');

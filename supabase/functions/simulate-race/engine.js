@@ -1,6 +1,6 @@
 // COPIA GENERADA de web/src/sim/engine.js — no editar acá (npm run sync:engine).
 /**
- * CM'S F1 — motor de simulación de carreras.
+ * CM'S F2 — motor de simulación de carreras.
  *
  * Determinista: con la misma semilla y las mismas entradas da exactamente la
  * misma carrera, en el servidor (Deno) y en cualquier navegador. Para eso:
@@ -14,7 +14,7 @@
  * Este archivo se copia tal cual a la Edge Function (supabase/functions/simulate-race).
  */
 
-export const ENGINE_VERSION = 'cmsf1-sim/8';
+export const ENGINE_VERSION = 'cmsf2-sim/8';
 
 // ───────────────────────── Azar con semilla ─────────────────────────
 

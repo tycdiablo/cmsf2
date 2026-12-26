@@ -39,7 +39,7 @@ grant execute on function public.invite_info(text) to anon, authenticated;
 create or replace function private.guard_profile()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  if coalesce(current_setting('cmsf1.redeem', true), '') = '1' then return new; end if;
+  if coalesce(current_setting('cmsf2.redeem', true), '') = '1' then return new; end if;
   if (new.role, new.team_id, new.driver_id) is distinct from (old.role, old.team_id, old.driver_id)
      and auth.uid() is not null and not private.is_admin() then
     raise exception 'Sólo un admin puede cambiar rol, equipo o piloto';
@@ -67,13 +67,13 @@ begin
   elsif p_team is not null and p_team is distinct from v.team_id then
     raise exception 'Este código es para otro equipo.';
   end if;
-  perform set_config('cmsf1.redeem', '1', true);
+  perform set_config('cmsf2.redeem', '1', true);
   update public.profiles set
     role = case when me.role = 'admin' then 'admin'::public.user_role else v.role end,  -- un admin no pierde su rol
     team_id = coalesce(v_team, team_id),
     driver_id = coalesce(v.driver_id, driver_id)
   where id = auth.uid();
-  perform set_config('cmsf1.redeem', '', true);
+  perform set_config('cmsf2.redeem', '', true);
   update public.invites set used_by = auth.uid(), used_at = now(), team_id = v_team where code = v.code;
   return (select t.name from public.teams t where t.id = v_team);
 end $$;

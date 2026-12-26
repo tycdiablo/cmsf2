@@ -55,7 +55,7 @@ export default function Calendar() {
           </section>
         )}
         {!races.data ? <Loading rows={8} /> : !races.data.length ? (
-          <Empty title="El calendario todavía no está cargado">Apenas los admins carguen las fechas, aparecen acá con su cuenta regresiva.</Empty>
+          <Empty title="Calendario a confirmar">Apenas los admins carguen las fechas, aparecen acá con su cuenta regresiva.</Empty>
         ) : (
           <ol className="cal" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
             {races.data.map((r) => {

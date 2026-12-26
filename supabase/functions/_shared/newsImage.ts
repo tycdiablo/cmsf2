@@ -3,7 +3,7 @@
 // error: no cobra). Secrets de Supabase: CLOUDFLARE_ACCOUNT_ID y CLOUDFLARE_API_TOKEN (permiso «Workers AI»).
 // Gemini no tiene cupo gratis para imágenes (429 siempre): sólo se usa si alguien carga GEMINI_IMAGE_MODEL a propósito.
 // Si no hay IA disponible, la nota sale con la foto de la livery cargada por el equipo. Nunca hace fallar la nota.
-const SITE = 'https://cms-f1.netlify.app';
+const SITE = 'https://cms-f2.netlify.app';
 const CF_MODELS = ['@cf/black-forest-labs/flux-2-klein-9b', '@cf/black-forest-labs/flux-2-klein-4b'];
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -73,8 +73,8 @@ export function buildPrompt(facts: any, kind: string, team: any, withRef: boolea
   const shot = kind === 'cronica' || kind === 'figura' ? 'crossing the finish area at full speed, a blurred cheering crowd behind'
     : kind === 'previa' ? 'leading out of a corner, wide shot showing the scenery' : 'attacking a corner at high speed on a flying lap';
   const car = withRef
-    ? 'The exact Formula 1 car from image 1, keeping its paint scheme, colours, stripes, logos and lettering in the same places. Ignore the background of image 1: replace it completely.'
-    : `A modern Formula 1 car painted in ${team?.color_primary ?? '#E1131F'} with ${team?.color_secondary ?? '#111111'} details, no brand logos.`;
+    ? 'The exact Formula 2 car from image 1, keeping its paint scheme, colours, stripes, logos and lettering in the same places. Ignore the background of image 1: replace it completely.'
+    : `A modern Formula 2 car painted in ${team?.color_primary ?? '#007AC9'} with ${team?.color_secondary ?? '#111111'} details, no brand logos.`;
   return `${car} The car is ${shot}, at ${place}, ${light}${wet ? ', wet asphalt with reflections and spray from the tyres' : ', dry asphalt'}. `
     + 'One single car in the frame, three-quarter front view, whole car visible, driver wearing a closed helmet. '
     + 'Realistic professional motorsport photograph, telephoto lens, panning motion blur on the background and wheels, sharp car. No captions, no watermark, no borders.';

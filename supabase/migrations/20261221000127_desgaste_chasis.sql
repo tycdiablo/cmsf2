@@ -243,7 +243,7 @@ create trigger chassis_on_rd_install after update of status on public.rd_project
 do $$
 declare s smallint; e record; k text;
 begin
-  select id into s from public.seasons where source = 'cmsf1' and not hidden order by id desc limit 1;
+  select id into s from public.seasons where source = 'cmsf2' and not hidden order by id desc limit 1;
   if exists (select 1 from public.chassis_units where season_id = s) then return; end if;
   for e in select se.team_id, se.driver_id from public.season_entries se where se.season_id = s loop
     foreach k in array array['alerón delantero', 'alerón trasero', 'piso', 'difusor', 'suspensión delantera', 'suspensión trasera'] loop

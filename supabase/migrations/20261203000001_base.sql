@@ -1,4 +1,4 @@
--- CM'S F1 · Esquema base (etapa 1)
+-- CM'S F2 · Esquema base (etapa 1)
 -- Tablas de contenido, perfiles e invitaciones, auditoría pública,
 -- ajustes de puntos con doble aprobación, vistas de campeonato y storage.
 
@@ -31,7 +31,7 @@ create table public.seasons (
   name          text not null,
   year          smallint,
   status        public.season_status not null default 'futura',
-  source        text not null default 'cmsf1' check (source in ('cmsf1', 'fgc')),
+  source        text not null default 'cmsf2' check (source in ('cmsf2', 'fgc')),
   points_race   smallint[] not null default '{25,18,15,12,10,8,6,4,2,1}',
   points_sprint smallint[] not null default '{8,7,6,5,4,3,2,1}',
   fastest_lap_point boolean not null default true,

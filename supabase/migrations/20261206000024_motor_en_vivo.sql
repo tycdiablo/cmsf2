@@ -1,5 +1,5 @@
 -- ═══════════════════════════════════════════════════════════════════
--- Motor EN TIEMPO REAL (cmsf1-sim/9), detrás de la flag `live_engine` (apagada).
+-- Motor EN TIEMPO REAL (cmsf2-sim/9), detrás de la flag `live_engine` (apagada).
 --   · La carrera ya no se simula entera antes de largar: la función `live-tick` la avanza
 --     cada 5 segundos hasta "ahora" y guarda sólo lo que ya pasó.
 --   · Antes de largar se publica el hash de semilla + entradas. Las decisiones de los jefes
@@ -163,13 +163,13 @@ returns void language plpgsql security definer set search_path = '' as $$
 declare v_secret text;
 begin
   if not exists (select 1 from public.race_sims where live and status in ('programada', 'en_vivo') and output_hash = 'pendiente' and starts_at <= now()) then return; end if;
-  select decrypted_secret into v_secret from vault.decrypted_secrets where name = 'cmsf1_cron_secret';
+  select decrypted_secret into v_secret from vault.decrypted_secrets where name = 'cmsf2_cron_secret';
   perform net.http_post(
-    url := 'https://ksbhhczhjxorextqynjc.supabase.co/functions/v1/live-tick',
+    url := 'https://irhcbafjxzlmvxzjebpc.supabase.co/functions/v1/live-tick',
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', v_secret),
     body := '{}'::jsonb, timeout_milliseconds := 20000);
 end $$;
-select cron.schedule('cmsf1-live-tick', '5 seconds', 'select private.live_kick()');
+select cron.schedule('cmsf2-live-tick', '5 seconds', 'select private.live_kick()');
 
 -- El reloj de carrera no cierra una carrera en tiempo real hasta que el motor terminó (output_hash calculado)
 create or replace function private.race_clock()

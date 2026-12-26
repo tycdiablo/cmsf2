@@ -60,7 +60,7 @@ export interface NormalizedLeaderboardTrackFlag {
 export interface LeaderboardDriverInput {
   /** Identificador único del piloto en la torre (antes: código de 3 letras) */
   code: string;
-  /** CM'S F1: texto a mostrar (código, apellido o nombre). Si falta, el código. */
+  /** CM'S F2: texto a mostrar (código, apellido o nombre). Si falta, el código. */
   label?: string;
   /** Full surname or display name (e.g. 'VERSTAPPEN') */
   fullName: string;

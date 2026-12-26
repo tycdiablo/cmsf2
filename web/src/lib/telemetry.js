@@ -5,7 +5,7 @@
 //   · la pista se parte en 24 microsectores de igual distancia; los 3 sectores son 8 microsectores cada uno
 //   · cada microsector pesa según lo lenta que es esa parte del trazado (curvas) y varía un poco por piloto y vuelta
 // La telemetría (velocidad, marcha, RPM, acelerador y freno) sale de una simulación física sobre el trazado:
-// radio de cada curva, agarre, frenada, potencia y arrastre de un F1, ajustada al tiempo de vuelta del circuito.
+// radio de cada curva, agarre, frenada, potencia y arrastre de un F2, ajustada al tiempo de vuelta del circuito.
 
 export const MICRO = 24;
 const SAMPLES = 240;
@@ -31,14 +31,16 @@ export function samplePath(d, n = SAMPLES) {
 }
 
 // ───────────── Física de la vuelta
-// Valores de un F1 actual: velocidad máxima, agarre lateral (mecánico + aerodinámico, crece con la velocidad),
-// frenada (hasta ~5,5 g a fondo), potencia (~750 kW para ~800 kg) y arrastre.
-export const G = 9.81, VMAX = 94.5, VMIN = 14;
-const LAT0 = 1.8, LATAERO = 0.00067;           // g lateral = LAT0 + LATAERO·v²
-const BRK0 = 1.3, BRKAERO = 0.00053;           // g de frenada = BRK0 + BRKAERO·v²
-const PW = 937, TRAC = 11, DRAG = 0.00111;     // aceleración = min(TRAC, PW/v) − DRAG·v²
+// Valores de un F2 (Dallara, V6 turbo de ~620 CV): menos punta, menos carga y menos freno que un F1. Velocidad máxima,
+// agarre lateral (mecánico + aerodinámico, crece con la velocidad), frenada (hasta ~4,3 g a fondo), potencia (~460 kW para ~800 kg) y arrastre.
+export const G = 9.81, VMAX = 88, VMIN = 14;
+const LAT0 = 1.65, LATAERO = 0.00045;           // g lateral = LAT0 + LATAERO·v²
+const BRK0 = 1.2, BRKAERO = 0.00038;           // g de frenada = BRK0 + BRKAERO·v²
+const PW = 575, TRAC = 9.5, DRAG = 0.000844;     // aceleración = min(TRAC, PW/v) − DRAG·v²
 export const accOf = (v) => Math.min(TRAC, PW / Math.max(v, 5)) - DRAG * v * v;
 export const decOf = (v, g = 1) => G * (BRK0 + BRKAERO * v * v) * g + DRAG * v * v;
+/** Agarre lateral a esa velocidad, en m/s² */
+export const gripOf = (v) => G * (LAT0 + LATAERO * v * v);
 /** Velocidad máxima en una curva de radio r (m): v² = r·g·m·(LAT0 + LATAERO·v²), con m = agarre relativo. */
 const cornerV = (r, m = 1) => { const den = 1 - r * G * LATAERO * m; return den <= 0 ? VMAX : Math.min(VMAX, Math.sqrt((r * G * LAT0 * m) / den)); };
 
@@ -66,8 +68,8 @@ export function trackProfile(track, opts = {}) {
   if (geoCache.has(key)) return geoCache.get(key);
   const N = 720;
   const { pts, len } = samplePath(track.d, N);
-  const lapS = Number(opts.baseLapMs) > 0 ? Number(opts.baseLapMs) / 1000 : 85;
-  const L = Number(opts.lengthKm) > 0 ? Number(opts.lengthKm) * 1000 : lapS * 58; // si no hay longitud: ~210 km/h de promedio
+  const lapS = Number(opts.baseLapMs) > 0 ? Number(opts.baseLapMs) / 1000 : 97;
+  const L = Number(opts.lengthKm) > 0 ? Number(opts.lengthKm) * 1000 : lapS * 51; // si no hay longitud: ~185 km/h de promedio
   const sc = L / len, ds = L / N;
   // Radio por puntos (círculo que pasa por tres puntos separados ~15 m), suavizado en ~40 m
   const k = Math.max(1, Math.round(15 / ds));
@@ -81,7 +83,7 @@ export function trackProfile(track, opts = {}) {
   const w = Math.max(1, Math.round(20 / ds));
   const kap = curv.map((_, i) => { let x = 0; for (let j = -w; j <= w; j++) x += curv[(i + j + N) % N]; return x / (2 * w + 1); });
   // Agarre relativo que hace que la vuelta dure lo que dura en el juego (el trazado y la velocidad máxima no cambian)
-  let lo = 0.5, hi = 3, grip = 1;
+  let lo = 0.15, hi = 3, grip = 1;
   if (Number(opts.baseLapMs) > 0 && Number(opts.lengthKm) > 0) {
     for (let it = 0; it < 18; it++) { grip = (lo + hi) / 2; if (lapTime(solveLap(kap, ds, grip), ds) > lapS) lo = grip; else hi = grip; }
   }

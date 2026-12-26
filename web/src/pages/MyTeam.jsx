@@ -33,7 +33,7 @@ const money = (n) => `$ ${(Number(n) / 1e6).toLocaleString('es-AR', { minimumFra
 const effects = (e) => Object.entries(e ?? {}).map(([k, v]) => `${v > 0 ? '+' : ''}${v} ${EFFECT[k] ?? k}`).join(' · ');
 
 /** Radar de atributos: el auto propio contra el promedio de la grilla. */
-export function Radar({ values, average, color = 'var(--red)' }) {
+export function Radar({ values, average, color = 'var(--brand)' }) {
   const n = ATTRS.length, R = 110, cx = 150, cy = 140;
   const pt = (i, v) => {
     const a = -Math.PI / 2 + (i / n) * Math.PI * 2;
@@ -65,8 +65,8 @@ export default function MyTeam() {
   const flagsQ = useFlags();
   const fl = (k) => !!flagsQ.data?.[k]?.enabled;
   const [pace, setPace] = useState('normal');
-  const [tabRaw, setTabRaw] = useState(() => { const h = window.location.hash.slice(1); if (TEAM_TABS.some(([k]) => k === h)) return h; try { return localStorage.getItem('cmsf1-myteam-tab') ?? 'resumen'; } catch { return 'resumen'; } });
-  const setTabT = (k) => { setTabRaw(k); try { localStorage.setItem('cmsf1-myteam-tab', k); window.history.replaceState(null, '', `#${k}`); } catch { /* sin storage */ } };
+  const [tabRaw, setTabRaw] = useState(() => { const h = window.location.hash.slice(1); if (TEAM_TABS.some(([k]) => k === h)) return h; try { return localStorage.getItem('cmsf2-myteam-tab') ?? 'resumen'; } catch { return 'resumen'; } });
+  const setTabT = (k) => { setTabRaw(k); try { localStorage.setItem('cmsf2-myteam-tab', k); window.history.replaceState(null, '', `#${k}`); } catch { /* sin storage */ } };
   const season = base.data?.current;
   const teamId = teamOf(me);
   const boss = isBoss(me);

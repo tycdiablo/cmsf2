@@ -17,9 +17,9 @@ const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').tri
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' }) : '');
 
 // Fotos que se cargaron cuando todavía quedaban sólo en el navegador (24/12): se siguen usando si el piloto no tiene otra
-const db = () => new Promise((ok, no) => { const r = indexedDB.open('cmsf1-placas', 1); r.onupgradeneeded = () => r.result.createObjectStore('fotos'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const db = () => new Promise((ok, no) => { const r = indexedDB.open('cmsf2-placas', 1); r.onupgradeneeded = () => r.result.createObjectStore('fotos'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const loadPhotos = async () => { const s = (await db()).transaction('fotos').objectStore('fotos'); const get = (q) => new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); const [k, v] = await Promise.all([get(s.getAllKeys()), get(s.getAll())]); return Object.fromEntries(k.map((x, i) => [x, v[i]])); };
-const FREE = { zoom: 1, dx: 0, dy: 0, pose: '', frame: '', crop: 0 }, MEM = 'cmsf1-placas-foto';
+const FREE = { zoom: 1, dx: 0, dy: 0, pose: '', frame: '', crop: 0 }, MEM = 'cmsf2-placas-foto';
 // Cómo quedó acomodada la foto de cada piloto en cada placa (en este navegador), para no repetirlo en cada carrera
 const memory = () => { try { return JSON.parse(localStorage.getItem(MEM)) ?? {}; } catch { return {}; } };
 const remember = (k, v) => { try { const m = memory(); if (v) m[k] = v; else delete m[k]; localStorage.setItem(MEM, JSON.stringify(m)); } catch { /* sin almacenamiento */ } };
@@ -124,7 +124,7 @@ export default function PlacasF1() {
   }, [type, lang, raceId, session, qses, !!b, all.data, rq.data, pits.data, standings.data, races.data, type === 'fight' ? f.from : null]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const shotsOf = (d) => { const o = Object.fromEntries(Object.entries(d.placa_photos ?? {}).map(([k, v]) => [k, img(v, 1200)])); if (!Object.keys(o).length && (photos[d.id] || d.photo_url)) o.cuerpo = photos[d.id] ?? img(d.photo_url, 1000); return o; };
-  const pack = (d, team, extra) => { const t = teamIn(team, b.current?.number); return { name: d?.name ?? t?.name, num: d?.number ?? null, team: t?.name ?? '', color: t?.color_primary ?? '#e10600', color2: t?.color_secondary, logo: img(t?.logo_url, 400), photos: d ? shotsOf(d) : {}, isTeam: !d, ...extra }; };
+  const pack = (d, team, extra) => { const t = teamIn(team, b.current?.number); return { name: d?.name ?? t?.name, num: d?.number ?? null, team: t?.name ?? '', color: t?.color_primary ?? '#007ac9', color2: t?.color_secondary, logo: img(t?.logo_url, 400), photos: d ? shotsOf(d) : {}, isTeam: !d, ...extra }; };
   const people = !b ? [] : ids.slice(0, spec.people).map((id, i) => { const d = b.driver[id], team = b.team[(i === 0 && teamId) || d?.team_id]; return d ? pack(d, team, adj[i]) : null; });
   const byName = useMemo(() => { const m = new Map(); if (!b) return m; b.teams.forEach((t) => m.set(norm(t.name), { t })); b.drivers.forEach((d) => m.set(norm(d.name), { d })); return m; }, [b]);
   const rowsKind = spec.fields.some(([, , , k]) => k === 'rows');
@@ -150,7 +150,7 @@ export default function PlacasF1() {
     try {
       const c = document.createElement('canvas'); await drawPlacaF1(c, data);
       const blob = await new Promise((ok, no) => c.toBlob((x) => (x ? ok(x) : no(new Error('vacía'))), 'image/png'));
-      const name = `cmsf1-${type}${data.page ? '-2' : ''}.png`, file = new File([blob], name, { type: 'image/png' });
+      const name = `cmsf2-${type}${data.page ? '-2' : ''}.png`, file = new File([blob], name, { type: 'image/png' });
       if (share && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; }
       const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
       setState('Imagen descargada.');
@@ -197,8 +197,8 @@ export default function PlacasF1() {
           {type === 'breaking' && people[0] && (bg ? <label style={{ display: 'flex', gap: 8 }}><input type="checkbox" checked={over} onChange={(e) => setOver(e.target.checked)} /> Poner al piloto adelante</label> : <label style={{ display: 'flex', gap: 8 }}><input type="checkbox" checked={plain} onChange={(e) => setPlain(e.target.checked)} /> Sin fondo gris (el color del equipo)</label>)}
         </Field>}
         {type === 'breaking' && people[0]?.logo && <label style={{ display: 'flex', gap: 8 }}><input type="checkbox" checked={flat} onChange={(e) => setFlat(e.target.checked)} /> Escudo de un solo color (si no se lee sobre el fondo)</label>}
-        <Field label="Color" id="pf-color"><div className="btn-row" style={{ alignItems: 'center' }}><input id="pf-color" type="color" value={color || people[0]?.color || '#e10600'} onChange={(e) => setColor(e.target.value)} style={{ width: 64, height: 38, padding: 2 }} />{color && <button type="button" className="btn small ghost" onClick={() => setColor('')}>Usar el del equipo</button>}</div></Field>
-        <Field label={type === 'winner' ? 'Color de las líneas y el logo de arriba' : 'Color del logo de CM\'S F1'} id="pf-accent"><div className="btn-row" style={{ alignItems: 'center' }}><input id="pf-accent" type="color" value={accent || '#ffffff'} onChange={(e) => setAccent(e.target.value)} style={{ width: 64, height: 38, padding: 2 }} /><button type="button" className="btn small dark" onClick={() => setAccent('#ffffff')}>Blanco</button><button type="button" className="btn small dark" onClick={() => setAccent('#15151e')}>Negro</button>{accent && <button type="button" className="btn small ghost" onClick={() => setAccent('')}>Automático</button>}</div></Field>
+        <Field label="Color" id="pf-color"><div className="btn-row" style={{ alignItems: 'center' }}><input id="pf-color" type="color" value={color || people[0]?.color || '#007ac9'} onChange={(e) => setColor(e.target.value)} style={{ width: 64, height: 38, padding: 2 }} />{color && <button type="button" className="btn small ghost" onClick={() => setColor('')}>Usar el del equipo</button>}</div></Field>
+        <Field label={type === 'winner' ? 'Color de las líneas y el logo de arriba' : 'Color del logo de CM\'S F2'} id="pf-accent"><div className="btn-row" style={{ alignItems: 'center' }}><input id="pf-accent" type="color" value={accent || '#ffffff'} onChange={(e) => setAccent(e.target.value)} style={{ width: 64, height: 38, padding: 2 }} /><button type="button" className="btn small dark" onClick={() => setAccent('#ffffff')}>Blanco</button><button type="button" className="btn small dark" onClick={() => setAccent('#15151e')}>Negro</button>{accent && <button type="button" className="btn small ghost" onClick={() => setAccent('')}>Automático</button>}</div></Field>
       </section>
       <section className="placas-view">
         <canvas ref={cv} role="img" aria-label={`Vista previa: ${spec.name}`} className={movable ? 'can-drag' : ''}

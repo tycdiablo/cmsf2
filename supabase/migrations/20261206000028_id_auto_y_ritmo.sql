@@ -193,4 +193,4 @@ revoke all on function public.rd_set_mode(boolean) from public, anon;
 revoke all on function public.rd_start_paced(smallint, text) from public, anon;
 grant execute on function public.rd_set_mode(boolean) to authenticated;
 grant execute on function public.rd_start_paced(smallint, text) to authenticated;
-select cron.schedule('cmsf1-rd-auto', '17 * * * *', $$select private.rd_auto_tick()$$);
+select cron.schedule('cmsf2-rd-auto', '17 * * * *', $$select private.rd_auto_tick()$$);

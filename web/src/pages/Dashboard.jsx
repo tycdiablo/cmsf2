@@ -81,18 +81,18 @@ function DashboardInner({ sim, flags }) {
   const instant = endMs - startMs < 30000;
 
   // ── Opciones elegidas por el usuario (se recuerdan)
-  const [opts, setOpts] = useState(() => { try { return { names: true, micro: true, radios: true, incidents: true, pits: true, limits: true, theme: '', ink: 'auto', inkCustom: '#ffffff', layout: 'clasico', showFeed: true, showWall: true, showSum: true, showChat: true, ...JSON.parse(localStorage.getItem('cmsf1-dash') ?? '{}') }; } catch { return { names: true, micro: true, radios: true, incidents: true, pits: true, limits: true, theme: '', ink: 'auto', inkCustom: '#ffffff', layout: 'clasico', showFeed: true, showWall: true, showSum: true, showChat: true }; } });
-  const toggle = (k) => setOpts((o) => { const n = { ...o, [k]: !o[k] }; try { localStorage.setItem('cmsf1-dash', JSON.stringify(n)); } catch { /* sin storage */ } return n; });
-  const setOpt = (k, v) => setOpts((o) => { const n = { ...o, [k]: v }; try { localStorage.setItem('cmsf1-dash', JSON.stringify(n)); } catch { /* sin storage */ } return n; });
+  const [opts, setOpts] = useState(() => { try { return { names: true, micro: true, radios: true, incidents: true, pits: true, limits: true, theme: '', ink: 'auto', inkCustom: '#ffffff', layout: 'clasico', showFeed: true, showWall: true, showSum: true, showChat: true, ...JSON.parse(localStorage.getItem('cmsf2-dash') ?? '{}') }; } catch { return { names: true, micro: true, radios: true, incidents: true, pits: true, limits: true, theme: '', ink: 'auto', inkCustom: '#ffffff', layout: 'clasico', showFeed: true, showWall: true, showSum: true, showChat: true }; } });
+  const toggle = (k) => setOpts((o) => { const n = { ...o, [k]: !o[k] }; try { localStorage.setItem('cmsf2-dash', JSON.stringify(n)); } catch { /* sin storage */ } return n; });
+  const setOpt = (k, v) => setOpts((o) => { const n = { ...o, [k]: v }; try { localStorage.setItem('cmsf2-dash', JSON.stringify(n)); } catch { /* sin storage */ } return n; });
   const [picked, setPicked] = useState(null);
-  const [mapMode, setMapModeRaw] = useState(() => { try { return localStorage.getItem('cmsf1-dash-map') ?? '2d'; } catch { return '2d'; } });
-  const setMapMode = (m) => { setMapModeRaw(m); try { localStorage.setItem('cmsf1-dash-map', m); } catch { /* sin storage */ } };
+  const [mapMode, setMapModeRaw] = useState(() => { try { return localStorage.getItem('cmsf2-dash-map') ?? '2d'; } catch { return '2d'; } });
+  const setMapMode = (m) => { setMapModeRaw(m); try { localStorage.setItem('cmsf2-dash-map', m); } catch { /* sin storage */ } };
   const [tab, setTab] = useState('tele');
   // Panel de la derecha: minuto a minuto, resumen, neumáticos, piloto o muro de boxes (se recuerda)
-  const [side, setSideRaw] = useState(() => { if (new URLSearchParams(window.location.search).get('tab') === 'destacados') return 'hl'; try { return localStorage.getItem('cmsf1-dash-side') ?? ''; } catch { return ''; } });
-  const setSide = (k) => { setSideRaw(k); try { localStorage.setItem('cmsf1-dash-side', k); } catch { /* sin storage */ } };
-  const [fullTable, setFullTable] = useState(() => { try { return localStorage.getItem('cmsf1-dash-full') === '1'; } catch { return false; } });
-  const toggleFull = () => setFullTable((v) => { try { localStorage.setItem('cmsf1-dash-full', v ? '0' : '1'); } catch { /* sin storage */ } return !v; });
+  const [side, setSideRaw] = useState(() => { if (new URLSearchParams(window.location.search).get('tab') === 'destacados') return 'hl'; try { return localStorage.getItem('cmsf2-dash-side') ?? ''; } catch { return ''; } });
+  const setSide = (k) => { setSideRaw(k); try { localStorage.setItem('cmsf2-dash-side', k); } catch { /* sin storage */ } };
+  const [fullTable, setFullTable] = useState(() => { try { return localStorage.getItem('cmsf2-dash-full') === '1'; } catch { return false; } });
+  const toggleFull = () => setFullTable((v) => { try { localStorage.setItem('cmsf2-dash-full', v ? '0' : '1'); } catch { /* sin storage */ } return !v; });
   // Tema del dashboard a gusto del usuario: preset, colores de un equipo o variante metálica (se recuerda).
   // El color de las letras va con el fondo: en «automático» se aclara/oscurece según el panel
   // (los temas siempre oscurecen el fondo, así que en modo claro del sitio el texto va claro igual);
@@ -109,11 +109,11 @@ function DashboardInner({ sim, flags }) {
       return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     };
     const contrast = (a2, b2) => { const x = lum(a2), y = lum(b2); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-    let accent = '#e10600';
+    let accent = '#007ac9';
     const tinted = (c1, c2, metal) => {
       accent = c1;
       return {
-        '--red': c1, '--red-ink': c1,
+        '--brand': c1, '--brand-ink': c1,
         '--bg': blend(c1, '#15151e', 16), '--panel': blend(c1, '#1f1f2b', 18), '--panel-2': blend(c1, '#282836', 18),
         '--line': blend(c1, '#3d3d55', 26),
         background: metal
@@ -125,14 +125,14 @@ function DashboardInner({ sim, flags }) {
     if (th.startsWith('team:') || th.startsWith('teamM:')) {
       const team = (base.data?.teams ?? []).find((x) => x.id === Number(th.split(':')[1]));
       if (team) vars = tinted(team.color_primary, team.color_secondary, th.startsWith('teamM:'));
-    } else if (th === 'f1') vars = tinted('#e10600', '#15151e', false);
-    else if (th === 'carbon') { accent = '#9aa0a6'; vars = { '--red': '#9aa0a6', '--red-ink': '#c3cad4', '--bg': '#101016', '--panel': '#1b1b24', '--panel-2': '#23232f', '--line': '#2e2e3d', background: 'linear-gradient(160deg, #2a2a38, #15151e 60%)' }; }
+    } else if (th === 'f1') vars = tinted('#007ac9', '#15151e', false);
+    else if (th === 'carbon') { accent = '#9aa0a6'; vars = { '--brand': '#9aa0a6', '--brand-ink': '#c3cad4', '--bg': '#101016', '--panel': '#1b1b24', '--panel-2': '#23232f', '--line': '#2e2e3d', background: 'linear-gradient(160deg, #2a2a38, #15151e 60%)' }; }
     else if (th === 'hielo') vars = tinted('#2563eb', '#7dd3fc', false);
     const mode = opts.ink || 'auto';
     // Sin tema y en automático no se toca nada: ya manda el tema del sitio (claro u oscuro)
     if (mode === 'auto' && !vars['--panel']) return vars;
     const panelHex = vars['--panel'] || '#1f1f2b';
-    let textCol, mutedCol, faintCol, redInk = vars['--red-ink'];
+    let textCol, mutedCol, faintCol, redInk = vars['--brand-ink'];
     if (mode === 'light') { textCol = '#f4f4f7'; mutedCol = '#b6b6c8'; faintCol = '#9090a6'; }
     else if (mode === 'dark') { textCol = '#15151e'; mutedCol = '#45455c'; faintCol = '#6f6f88'; }
     else if (mode === 'custom') {
@@ -145,7 +145,7 @@ function DashboardInner({ sim, flags }) {
       redInk = accent;
       for (const p of [70, 55, 40, 25]) { if (contrast(redInk, panelHex) >= 3) break; redInk = blend(accent, darkBg ? '#ffffff' : '#15151e', p); }
     }
-    return { ...vars, '--text': textCol, '--muted': mutedCol, '--faint': faintCol, ...(redInk ? { '--red-ink': redInk } : {}), color: textCol };
+    return { ...vars, '--text': textCol, '--muted': mutedCol, '--faint': faintCol, ...(redInk ? { '--brand-ink': redInk } : {}), color: textCol };
   }, [opts.theme, opts.ink, opts.inkCustom, base.data]);
 
   // ── Reloj: en vivo o repetición
@@ -415,16 +415,16 @@ function DashboardInner({ sim, flags }) {
           </div>
           <div className="btn-row">
             <Link className="btn small dark" to={`/vivo?sim=${sim.id}`}>Transmisión</Link>
-            <button type="button" className="btn small dark" onClick={() => window.dispatchEvent(new Event('cmsf1-open-chat'))}>💬 Chat</button>
+            <button type="button" className="btn small dark" onClick={() => window.dispatchEvent(new Event('cmsf2-open-chat'))}>💬 Chat</button>
             <details className="dash-theme">
               <summary className="btn small dark">🎨 Personalizar</summary>
               <div className="panel pad dash-theme-panel">
                 <div className="field">
                   <label htmlFor="dth">Tema</label>
                   <select id="dth" value={opts.theme || ''} onChange={(e) => setOpt('theme', e.target.value)}>
-                    <option value="">Tema de CM'S F1</option>
+                    <option value="">Tema de CM'S F2</option>
                     <optgroup label="Temas">
-                      <option value="f1">Fórmula 1</option>
+                      <option value="f1">Fórmula 2</option>
                       <option value="carbon">Carbón</option>
                       <option value="hielo">Hielo</option>
                     </optgroup>

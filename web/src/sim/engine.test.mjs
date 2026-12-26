@@ -6,7 +6,7 @@ export function sampleInput({ levels = null, rain = 10, kind = 'mixto', laps = 1
   const teams = Array.from({ length: 10 }, (_, i) => ({ id: i + 1, name: `Equipo ${i + 1}` }));
   const lv = levels ?? teams.map((_, i) => 75 - i * 3); // del 75 al 48
   return {
-    engine: 'cmsf1-sim/1',
+    engine: 'cmsf2-sim/1',
     race: { id: 1, name: 'GP de Prueba', round: 1, sprint },
     circuit: { slug: 'prueba', name: 'Prueba', laps, real_laps: 57, base_lap_ms: 92000, kind, overtaking: 50, pit_loss_ms: 21000, corners: [], turns: 15 },
     weather: { air_c: 24, track_c: 34, wind_kmh: 10, wind_dir: 180, humidity: 50, rain_prob: rain },
