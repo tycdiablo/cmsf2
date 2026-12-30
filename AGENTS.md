@@ -31,6 +31,7 @@ repo de la F1.** El historial de abajo es el de la F1 y describe cómo funciona 
     motor anterior (`cmsf2-sim/9`), del que rt.js toma piezas (`kit`). Después de tocar cualquiera: `npm run sync:engine`.
     Reglas propias de la F2 (constante `F2` y `COMPOUNDS` en rt.js): dos compuestos por circuito, sin intermedios ni mantas, una parada obligatoria en la
     principal, una sola tanda de clasificación (se guarda como `Q1`), sprint con los diez primeros al revés y sin batería (`bat` y `ers` no vienen). Mig 153.
+    En mojado (`wx.moj`: la pista pidió goma de lluvia) no se obliga a parar ni a usar los dos compuestos. Las pasadas van en las frenadas reales de cada circuito (`PASS`, igual que en la F1).
   - `public/tracks/` — circuitos en 3D (`tracks.json` + `sakhir.glb`). Scripts para agregar otro: `scripts/circuito-3d/LEEME.md`.
   - `public/models/` — modelo 3D del auto y plantilla de livery.
   - `public/sounds/engine/` — sonido de motor real (V8). Ver `LEEME.md` ahí: `engine.json` + loops `.ogg`.

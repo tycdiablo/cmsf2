@@ -18,7 +18,7 @@ motor anterior: mirá `race_sims.input.engine`. **Si un auto no trae `tr`, hay q
 
 **Versión 2 (27/12/2026), reglas de la F2:** la clasificación es una sola tanda (llega como `Q1`; no hay `Q2` ni `Q3`); no existen las
 gomas `I`; cada circuito usa dos compuestos de seco; los autos no traen batería (`bat`) ni modo de ERS (`ers`); la sprint larga con los
-diez primeros de la clasificación al revés.
+diez primeros de la clasificación al revés. Si la carrera fue de mojado no hay parada obligatoria ni sanción.
 
 ## 2. De dónde se lee
 

@@ -16,6 +16,7 @@
  *  - Sin mantas térmicas (24.2): la goma sale a temperatura de pista, la vuelta de salida es lenta y el prime tarda más en calentar.
  *  - Principal: una parada obligatoria, no antes de la vuelta 6 (a escala si la carrera es más corta) ni con Virtual Safety Car (38.9), y
  *    usar los dos compuestos (24.x). Sprint: sin parada. Con Safety Car sí cuenta.
+ *    Regla de la liga: si la pista llegó a pedir goma de lluvia (`wx.moj`), no obliga a parar ni a usar los dos compuestos.
  *  - Clasificación: una sola tanda (33.1). El que causa una bandera roja pierde su mejor vuelta (33.5).
  *  - DRS a menos de un segundo desde que se completa una vuelta (21). No hay ERS ni batería.
  *  - Autos iguales de fábrica: el auto separa menos y el piloto más. Menos experiencia: más errores, motores calados y paradas más lentas.
@@ -56,6 +57,18 @@ const LAYOUT = {
   velocidad: { straight: [19, 0, 1, 5, 6, 10, 11, 16], zones: [[0, 1], [10, 11], [5, 6], [16]], pass: [2, 7, 12] },
   mixto: { straight: [19, 0, 5, 10, 16], zones: [[0], [10], [5], [16]], pass: [1, 6, 11] },
   lento: { straight: [19, 0, 10], zones: [[0], [10]], pass: [1, 6, 11] },
+};
+/** Dónde se pasa de verdad en cada circuito: sus tres frenadas más fuertes, medidas en la pista 3D. Los que no están usan las del tipo de circuito. */
+const PASS = {
+  'albert-park': [3, 14, 16], 'austin': [0, 8, 11], 'autodromo-oscar-y-juan-galvez': [9, 12, 17], 'baku': [0, 4, 9],
+  'barcelona': [1, 8, 14], 'barcelona-catalunya': [1, 8, 14], 'buenos-aires-callejero': [3, 11, 17], 'circuito-callejero-de-buenos-aires': [3, 11, 17],
+  'gilles-villeneuve': [0, 6, 13], 'hermanos-rodriguez': [2, 7, 15], 'hockenheim': [2, 7, 11], 'hungaroring': [1, 4, 15],
+  'imola': [0, 6, 16], 'interlagos': [0, 5, 15], 'istanbul-park': [7, 12, 16], 'jeddah': [0, 7, 17],
+  'jeddah-corniche': [0, 7, 17], 'las-vegas': [0, 5, 16], 'losail': [1, 7, 17], 'madrid': [0, 5, 16],
+  'marina-bay': [6, 14, 17], 'miami-autodrome': [0, 10, 17], 'montecarlo': [0, 5, 12], 'montreal': [0, 6, 13],
+  'monza': [1, 6, 13], 'oscar-y-juan-galvez': [9, 12, 17], 'portimao': [2, 6, 14], 'red-bull-ring': [1, 5, 9],
+  'sakhir': [1, 4, 17], 'sepang': [1, 11, 18], 'shanghai': [0, 5, 16], 'silverstone': [2, 6, 17],
+  'spa-francorchamps': [0, 6, 18], 'suzuka': [9, 15, 17], 'yas-marina': [4, 8, 15], 'zandvoort': [0, 10, 14],
 };
 export const TUNE = {
   pace: { push: -430, normal: 0, conserve: 380 },
@@ -111,7 +124,7 @@ export function context(input) {
   // Zonas de DRS cargadas en el circuito, repartidas en las rectas
   const z = circuit.drs_zones ?? 1, nz = Math.min(lay.zones.length, Array.isArray(z) ? z.length : Number(z) || 0), drs = {};
   lay.zones.slice(0, nz).forEach((list, i) => { for (const x of list) drs[x] = i + 1; });
-  return { circuit, L, base, k, FR, cars, opt, prime, minStop: Math.max(1, Math.min(F2.minStop, Math.round((F2.minStop * L) / Math.max(1, (circuit.real_laps || L) * F2.distance)))), teamName, sprint: !!input.race?.sprint, degScale: (circuit.real_laps || L) / L, isStraight, drs, zoneLen: (i) => lay.zones[i - 1].length, pass: lay.pass, corners: M - lay.straight.length };
+  return { circuit, L, base, k, FR, cars, opt, prime, minStop: Math.max(1, Math.min(F2.minStop, Math.round((F2.minStop * L) / Math.max(1, (circuit.real_laps || L) * F2.distance)))), teamName, sprint: !!input.race?.sprint, degScale: (circuit.real_laps || L) / L, isStraight, drs, zoneLen: (i) => lay.zones[i - 1].length, pass: PASS[circuit.slug] ?? lay.pass, corners: M - lay.straight.length };
 }
 
 // ───────────────────────── Clima: se decide mientras pasa ─────────────────────────
@@ -140,6 +153,7 @@ function wxTo(S, input, R, t) {
     wx.track += (wx.air + 9 - wx.track) * 0.15 * dt + R.n() * 0.2 * Math.sqrt(dt) - (i > 0 ? 1.2 * dt : 0);
     wx.wind = clamp(wx.wind + R.n() * 1.2 * Math.sqrt(dt), 0, 60); wx.dir = (wx.dir + Math.round(R.n() * 6 * Math.sqrt(dt)) + 360) % 360;
     wx.hum = clamp(wx.hum + (i > 0 ? 2.5 : -0.4) * dt + R.n() * 0.6 * Math.sqrt(dt), 15, 100);
+    if (wetTyre(wx.wet)) wx.moj = true; // carrera de mojado: ya no obliga a parar ni a usar los dos compuestos
     if (i > 0 && wasRain === 0) news.push([wx.t, `🌧️ Empieza a llover. Pista ${wx.wet > 0.5 ? 'muy mojada' : 'húmeda'}.`]);
     else if (wasWet > 0.2 && wx.wet <= 0.2 && i === 0) news.push([wx.t, '☀️ La pista se está secando: llega el momento de los neumáticos de seco.']);
   }
@@ -259,9 +273,10 @@ function advanceRace(S, input, R, decisions, horizon) {
   }
 
   // ¿Conviene parar en esta vuelta? Compara con el modelo real de desgaste parar ya contra seguir y parar cuando toque.
+  function must() { return !X.sprint && !S.wx.moj; } // ¿hay que parar y usar los dos compuestos? En la sprint y en mojado, no
   function thinkPit(c, cc, lap, w, lossNow) {
     const left = L - lap; if (left <= 0) return null;
-    const o = { left, sets: bagSets(input, c, L), usedDry: c.used, stopMs: X.circuit.pit_loss_ms + F2.stop.ms + 900 + F2.coldCost, trackC: w.track_c, needTwo: !X.sprint };
+    const o = { left, sets: bagSets(input, c, L), usedDry: c.used, stopMs: X.circuit.pit_loss_ms + F2.stop.ms + 900 + F2.coldCost, trackC: w.track_c, needTwo: must() };
     const now = bestRest(input, X, cc, { ...o, cur: null });
     if (!now) return null;
     if (!DRY.includes(c.tyre) || c.limp) return { gain: Infinity, stints: now.stints };
@@ -457,12 +472,11 @@ function advanceRace(S, input, R, decisions, horizon) {
     const need = wetTyre(w.wet), auto = !dec.manual, next = c.plan[c.stint + 1], kind = S.flag.kind;
     const mate = running().find((o) => o.id !== c.id && X.cars[o.id].team_id === cc.team_id), mateIn = !!mate?.pitThisLap || (S.box?.[cc.team_id] ?? 0) > tArrive;
     let want = null, brain = null;
-    const other = c.tyre === X.opt ? X.prime : X.opt, oneDry = !X.sprint && c.used.every((t) => t === c.tyre) && DRY.includes(c.tyre); // todavía le falta usar el otro compuesto
+    const other = c.tyre === X.opt ? X.prime : X.opt, oneDry = must() && c.used.every((t) => t === c.tyre) && DRY.includes(c.tyre); // todavía le falta usar el otro compuesto
     if (c.limp) want = (due ? dec.box.tyre : null) ?? need ?? (DRY.includes(c.tyre) ? c.tyre : X.prime);
     else if (due) want = dec.box.tyre ?? need ?? (next && DRY.includes(next.tyre) ? next.tyre : c.tyre === X.opt ? X.prime : X.opt);
     else if (!auto) want = null;
     else if (need && c.tyre !== need) { c.rainCall += 1; if (c.rainCall >= 2 || R.chance(0.35 + cc.car.pit_crew / 200)) want = need; }
-    else if (need && !X.sprint && !c.served && lap >= X.minStop && kind !== 'VSC' && (lap >= L - 2 || kind === 'SC')) want = need; // con lluvia la obligatoria también corre
     else if (!need && !DRY.includes(c.tyre)) want = w.wet < 0.12 ? (lap > L * 0.6 ? X.opt : X.prime) : null;
     else if (!need) {
       if ((kind !== 'verde' || (c.wear > 70 && !next)) && c.lastPitLap !== lap - 1) {
@@ -475,9 +489,9 @@ function advanceRace(S, input, R, decisions, horizon) {
         // Si el compañero está entrando en esta vuelta, aguanta una más (salvo que la goma ya no dé)
         if ((lap >= target || under || cover || c.wear > 72) && !(mateIn && c.wear < 80 && lap < L - 2)) want = next.tyre;
       }
-      if (!want && !X.sprint && lap >= L - 2 && (!c.served || oneDry)) want = other;
+      if (!want && must() && lap >= L - 2 && (!c.served || oneDry)) want = other;
       // La parada obligatoria no vale antes de tiempo ni con VSC: ahí no se la gasta
-      if (want && !X.sprint && !c.served && (lap < X.minStop || kind === 'VSC')) { want = null; brain = null; }
+      if (want && must() && !c.served && (lap < X.minStop || kind === 'VSC')) { want = null; brain = null; }
       // La nube está encima: si falta una vuelta o dos para que llueva, no estrena gomas de seco
       if (want && !due && !c.limp && c.wear < 78 && lap < L - 2 && S.wx.cells.some((x) => x.at > S.wx.t && x.at - S.wx.t < X.base * 2)) { want = null; brain = null; }
     }
@@ -487,7 +501,7 @@ function advanceRace(S, input, R, decisions, horizon) {
     if (!want || !TYRES[want]) return;
     if (want === 'I') want = 'W';
     c.pitOk = !X.sprint && !c.served && lap >= X.minStop && kind !== 'VSC' && !c.penMs; // ¿vale como la obligatoria?
-    if (!X.sprint && !c.served && !c.pitOk && !c.limp && auto === false) c.pend.push(['radio', `📻 Ojo, ${cc.name}: esta parada no cuenta como la obligatoria${lap < X.minStop ? ` (vale desde la vuelta ${X.minStop})` : kind === 'VSC' ? ' (hay Virtual Safety Car)' : ' (cumple una sanción)'}.`, [c.id]]);
+    if (must() && !c.served && !c.pitOk && !c.limp && auto === false) c.pend.push(['radio', `📻 Ojo, ${cc.name}: esta parada no cuenta como la obligatoria${lap < X.minStop ? ` (vale desde la vuelta ${X.minStop})` : kind === 'VSC' ? ' (hay Virtual Safety Car)' : ' (cumple una sanción)'}.`, [c.id]]);
     const crew = cc.car.pit_crew, team = cc.team_id, loss = (kind === 'SC' ? 0.45 : kind === 'VSC' ? 0.65 : 1) * X.circuit.pit_loss_ms;
     let stop = F2.stop.ms + (100 - crew) * F2.stop.crew + Math.abs(R.n()) * F2.stop.spread, slow = false, wait = 0;
     if (R.chance(F2.stop.slow * (1.5 - crew / 100))) { stop += 2500 + R.u() * 6000; slow = true; }
@@ -641,8 +655,8 @@ function advanceRace(S, input, R, decisions, horizon) {
     const all = Object.values(S.cars);
     if (!all.length) { S.results = []; S.finishT = S.t; return; }
     const tEnd = Math.max(...all.map((c) => c.finalT ?? c.a ?? 0));
-    if (!X.sprint) for (const c of all.filter((x) => !x.out && L > 3).sort((x, y) => x.id - y.id)) {
-      const dry = c.used.every((t) => DRY.includes(t)) && new Set(c.used).size < 2; if (c.served && !dry) continue; // con lluvia alcanza con parar
+    if (must()) for (const c of all.filter((x) => !x.out && L > 3).sort((x, y) => x.id - y.id)) {
+      const dry = c.used.every((t) => DRY.includes(t)) && new Set(c.used).size < 2; if (c.served && !dry) continue;
       c.penMs += 30000; ev(tEnd, c.laps, 'penalty', `🟨 +30 segundos para ${nm(c.id)} por ${c.served ? 'no usar los dos compuestos de seco' : 'no hacer la parada obligatoria'}.`, { drivers: [c.id] });
     }
     // Empate exacto: queda adelante el que cruzó primero la meta

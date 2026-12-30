@@ -118,9 +118,10 @@ for (const [i, cfg] of [{}, { rain: 95 }, { kind: 'lento' }, { kind: 'velocidad'
   for (const [k, [o, p]] of Object.entries(COMPOUNDS)) if (!idx.includes(`${k}: ['${o}', '${p}']`)) fail('los compuestos del servidor no son los del motor');
   if (!idx.includes(`'${ENGINE_VERSION}'`)) fail('el servidor pide otra versión del motor');
   if (asF2('M', ['S', 'H']) !== 'H' || asF2('H', ['S', 'M']) !== 'M' || asF2('S', ['M', 'H']) !== 'M' || asF2('I', ['S', 'M']) !== 'W') fail('compuesto equivalente');
-  let stops = 0, n = 0, pen = 0;
+  let stops = 0, n = 0, pen = 0, moj = 0;
   for (const kind of ['lento', 'mixto', 'velocidad']) for (let s = 0; s < 8; s++) for (const laps of [15, 30]) for (const rain of [0, s % 2 ? 90 : 0]) {
     const input = makeInput({ kind, laps, rain, extra: s % 3 ? {} : { custom_strategies: [{ driver_id: 4, start: 'M', stops: [{ pct: 0.5, tyre: 'I' }] }] } }), o = runAll(input, rnd(1200 + s * 7 + laps)), X = context(input);
+    if (o.weather.some((w) => w.wet > 0.36)) { moj++; if (o.events.some((e) => /\+30 segundos/.test(e.text) && /obligatoria|compuestos/.test(e.text))) fail('sancionó en una carrera de mojado'); continue; } // no obliga a nada
     const by = new Map(); for (const l of o.laps) by.set(l.driver_id, [...(by.get(l.driver_id) ?? []), l]);
     for (const l of o.laps) if (l.tyre && l.tyre !== 'W' && !COMPOUNDS[kind].includes(l.tyre)) fail(`${kind}: ${l.tyre} no existe este fin de semana`);
     for (const x of o.results.filter((y) => y.status === 'fin')) {
@@ -129,11 +130,12 @@ for (const [i, cfg] of [{}, { rain: 95 }, { kind: 'lento' }, { kind: 'velocidad'
     }
     if (X.minStop < 1 || X.minStop > F2.minStop) fail('vuelta de la parada obligatoria');
   }
+  if (moj < 5) fail(`pocas carreras de mojado (${moj})`);
   if (pen > n * 0.02) fail(`el automático se olvida de la parada obligatoria (${pen} de ${n})`);
   const one = (value) => runAll(makeInput({ laps: 30, extra: {} }), rnd(1300), [{ id: 1, t: 10, driver_id: 5, kind: 'manual' }, ...value]);
   const none = one([]); if (none.results.find((x) => x.driver_id === 5).status === 'fin' && !none.events.some((e) => /\+30 segundos/.test(e.text) && e.drivers.includes(5)) && none.results.find((x) => x.driver_id === 5).pits === 0) fail('sin parar no hubo sanción');
   for (let s = 0; s < 6; s++) { const o = runAll(makeInput({ session: 'sprint', sprint: true, laps: 20 }), rnd(1400 + s)); if (o.events.some((e) => /\+30 segundos/.test(e.text))) fail('la sprint no tiene parada obligatoria'); }
-  ok(`reglas F2: ${n} autos cumplieron (${(stops / n).toFixed(2)} paradas de promedio, ${pen} sancionados), sprint sin parada obligatoria`);
+  ok(`reglas F2: ${n} autos cumplieron (${(stops / n).toFixed(2)} paradas de promedio, ${pen} sancionados), sprint sin parada obligatoria, ninguna sanción en ${moj} carreras de mojado`);
 }
 { // Torre de la repetición: en la meta da el resultado oficial, al empezar da la grilla y las diferencias siempre crecen
   const input = makeInput({ laps: 15, rain: 40 }), o = runAll(input, rnd(81)), by = new Map();
@@ -190,4 +192,10 @@ for (const [i, cfg] of [{}, { rain: 95 }, { kind: 'lento' }, { kind: 'velocidad'
   const f1 = run(90000), f2 = run(102600), k = f2.med / f1.med;
   if (k < 1.11 || k > 1.17) fail(`las vueltas de F2 deberían ser ~14 % más largas (${k.toFixed(3)})`);
   ok(`ritmo de F2: vuelta mediana ${(f1.med / 1000).toFixed(1)} s → ${(f2.med / 1000).toFixed(1)} s (+${((k - 1) * 100).toFixed(1)} %), terminan ${f1.fin} y ${f2.fin} autos`);
+}
+
+{ // Cada circuito, con sus tres frenadas reales; los que no están usan las de su tipo
+  const at = (slug) => { const i = makeInput({ laps: 12 }); return context({ ...i, circuit: { ...i.circuit, slug } }).pass.join(); };
+  if (at('monza') !== '1,6,13' || at('suzuka') !== '9,15,17' || at('no-existe') !== '1,6,11') fail('zonas de pasada por circuito');
+  ok('pasadas en las frenadas reales de cada circuito');
 }
