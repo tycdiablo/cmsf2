@@ -668,16 +668,17 @@ function RaceLive() {
 }
 
 function QualiTable({ quali, info }) {
+  const three = quali.some((q) => q.q2_ms); // las de la F2 son de una sola tanda
   return (
     <div className="table-scroll">
       <table className="tower">
-        <thead><tr><th scope="col"><span className="sr-only">Posición</span></th><th scope="col">Piloto</th><th className="num">Q1</th><th className="num hide-sm">Q2</th><th className="num">Q3</th></tr></thead>
+        <thead><tr><th scope="col"><span className="sr-only">Posición</span></th><th scope="col">Piloto</th>{three ? <><th className="num">Q1</th><th className="num hide-sm">Q2</th><th className="num">Q3</th></> : <th className="num">Tiempo</th>}</tr></thead>
         <tbody>
           {quali.map((q) => (
             <tr key={q.driver_id}>
               <td style={{ width: 46 }}><span className={'pos' + (q.pos === 1 ? ' p1' : '')}>{q.pos}</span></td>
               <td><div className="who"><span className="stripe" style={{ '--team': info[q.driver_id]?.color }} /><span><Name name={info[q.driver_id]?.name} /></span></div></td>
-              <td className="num">{fmtMs(q.q1_ms)}</td><td className="num hide-sm">{q.q2_ms ? fmtMs(q.q2_ms) : ''}</td><td className="num">{q.q3_ms ? fmtMs(q.q3_ms) : ''}</td>
+              <td className="num">{fmtMs(q.q1_ms)}</td>{three && <><td className="num hide-sm">{q.q2_ms ? fmtMs(q.q2_ms) : ''}</td><td className="num">{q.q3_ms ? fmtMs(q.q3_ms) : ''}</td></>}
             </tr>
           ))}
         </tbody>

@@ -8,7 +8,7 @@ import { simulate, commitHash, outputHash, ENGINE_VERSION } from './engine.js';
 import { trazado } from './trazados.js';
 
 const LIVE_ENGINE = 'cmsf2-sim/9'; // motor en tiempo real (web/src/sim/live.js), lo corre la función live-tick
-const STEP_ENGINE = 'cmsf2-rt/1'; // motor paso a paso (web/src/sim/rt.js), con el interruptor rt_engine
+const STEP_ENGINE = 'cmsf2-rt/2'; // motor paso a paso (web/src/sim/rt.js), con el interruptor rt_engine
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -117,13 +117,14 @@ Deno.serve(async (req) => {
     // La carrera larga con la grilla de su clasificación, si hubo sesión de clasificación
     let grid: number[] | undefined;
     if (isRace) {
-      const qSession = session === 'sprint' ? 'clasificacion_sprint' : 'clasificacion';
+      const qSession = 'clasificacion'; // en la F2 hay una sola: ordena la principal y, con los diez primeros al revés, la sprint
       const { data: qs } = await admin.from('race_sessions').select('session').eq('race_id', race.id).eq('session', qSession).maybeSingle();
       if (qs) {
         const { data: qsim } = await admin.from('race_sims').select('id, status').eq('race_id', race.id).eq('session', qSession).neq('status', 'anulada').maybeSingle();
         if (!qsim || qsim.status !== 'terminada') return fail('Primero tiene que terminar la clasificación: la grilla sale de ahí.');
         const { data: qr } = await admin.from('qualifying_results').select('driver_id, pos').eq('sim_id', qsim.id).order('pos');
         grid = (qr ?? []).map((x: any) => x.driver_id);
+        if (session === 'sprint') grid = [...grid!.slice(0, 10).reverse(), ...grid!.slice(10)];
       }
     }
 
@@ -208,7 +209,7 @@ Deno.serve(async (req) => {
     const raceLaps = race.laps ?? Math.max(5, Math.round((realLaps * settings.race_distance_pct) / 100));
     // En las carreras de prueba se pueden elegir las vueltas (3 a 30)
     const testLaps = body.action === 'test' && Number(body.laps) ? Math.min(30, Math.max(3, Math.round(Number(body.laps)))) : null;
-    const laps = testLaps ?? (session === 'sprint' ? Math.max(3, Math.round(raceLaps / 3)) : raceLaps);
+    const laps = testLaps ?? (session === 'sprint' ? Math.max(3, Math.round(raceLaps * 0.7)) : raceLaps);
     const corners = (Array.isArray(circuit.corners) ? circuit.corners : [])
       .map((c: any) => (typeof c === 'string' ? c : c?.name)).filter(Boolean);
     const air = Math.round((14 + rnd() * 18) * 10) / 10;
@@ -220,24 +221,20 @@ Deno.serve(async (req) => {
     const format = session.startsWith('practica') ? { duration_ms: dur }
       // Tandas de la clasificación: los minutos que eligieron los admins, o un reparto del tiempo de la sesión
       : session.startsWith('clasificacion') ? {
-        q1_ms: sess?.q1_min ? Math.round(Number(sess.q1_min) * 60000) : Math.round(avail * 0.4),
-        q2_ms: sess?.q2_min ? Math.round(Number(sess.q2_min) * 60000) : Math.round(avail * 0.33),
-        q3_ms: sess?.q3_min ? Math.round(Number(sess.q3_min) * 60000) : Math.round(avail * 0.27), break_ms: 60000 }
+        // La F2 tiene una sola tanda: con el motor paso a paso dura toda la sesión (los de antes la reparten en tres)
+        q1_ms: sess?.q1_min ? Math.round(Number(sess.q1_min) * 60000) : liveEngine === STEP_ENGINE && live ? avail : Math.round(avail * 0.4),
+        q2_ms: Math.round(avail * 0.33), q3_ms: Math.round(avail * 0.27), break_ms: 60000 }
       : undefined;
 
     // Juegos de neumáticos del fin de semana (sólo motor en vivo): lo que le quedó a cada piloto en la última sesión
     let tyreSets: any, tyreUsed: any;
     if (live && tyreFlag?.enabled) {
-      const alloc = settings.tyre_allocation ?? { S: 8, M: 3, H: 2, I: 4, W: 3 };
+      // F2 (art. 24.1): tres juegos del compuesto prime, dos del de opción y tres de lluvia, iguales para todos. Mismos compuestos que COMPOUNDS en rt.js
+      const [opt, prime] = ({ lento: ['S', 'M'], mixto: ['S', 'H'], velocidad: ['M', 'H'] } as any)[circuit.kind] ?? ['S', 'H'];
+      const alloc = { S: 0, M: 0, H: 0, I: 0, W: 3, [opt]: 2, [prime]: 3 };
       const { data: usage } = await admin.from('tyre_usage').select('driver_id, new_left, used, saved_at, race_sims!inner(status)')
         .eq('race_id', race.id).neq('race_sims.status', 'anulada').order('saved_at', { ascending: true });
       tyreSets = { default: alloc }; tyreUsed = {};
-      // Elección de gomas del fin de semana (mig 114): lo que eligió cada jefe para cada piloto; las de lluvia quedan fijas.
-      // Si el piloto ya corrió una sesión de este finde, manda lo que le quedó (tyre_usage, abajo).
-      if (settings.tyre_choice?.enabled) {
-        const { data: ch } = await admin.from('tyre_choices').select('driver_id, alloc').eq('race_id', race.id);
-        for (const c of ch ?? []) tyreSets[c.driver_id] = { ...alloc, ...c.alloc };
-      }
       for (const u of usage ?? []) { tyreSets[u.driver_id] = u.new_left; tyreUsed[u.driver_id] = u.used; }
     }
     // Cupo de juegos nuevos que se pueden estrenar en esta sesión (como en la F2)
@@ -281,7 +278,7 @@ Deno.serve(async (req) => {
         slug: circuit.slug, name: circuit.name, laps, real_laps: realLaps,
         base_lap_ms: baseLap, kind: circuit.kind,
         ...(live && stepFlag?.enabled ? trazado(circuit.slug) ?? {} : {}), // sectores y rectas reales (sólo los usa el motor paso a paso)
-        overtaking: circuit.overtaking, pit_loss_ms: Math.round(Number(circuit.pit_loss_s ?? 21) * 1000),
+        overtaking: circuit.overtaking, pit_loss_ms: Math.round(Number(circuit.pit_loss_s ?? 21) * 1000) + 4500 /* calle de boxes a 60 km/h */,
         corners, turns: circuit.turns ?? 14,
         // Duración de cada compuesto en este circuito (Panel → Circuitos); si falta, el motor usa sus valores por defecto
         // En la sprint la duración (fracción de la carrera) se pasa a la distancia de la sprint: el duro dura las mismas vueltas

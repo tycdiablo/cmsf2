@@ -20,7 +20,7 @@ function fetchPlans(simId, fresh) {
  * Estrategia con la carrera (o sprint) ya armada: el neumático puesto queda fijo y se cambian las paradas que faltan.
  * El automático las cumple solo. Sirve desde que se arma hasta que termina (Mi equipo y muro de boxes).
  */
-export default function SealedStrategy({ simId, driver, name = null, sprint = false, sets = null }) {
+export default function SealedStrategy({ simId, driver, name = null, sprint = false, sets = null, dry = DRY }) {
   const [plan, setPlan] = useState(null);
   const [stops, setStops] = useState(null); // null = sin cambios sin guardar
   const [open, setOpen] = useState(false);
@@ -50,7 +50,7 @@ export default function SealedStrategy({ simId, driver, name = null, sprint = fa
   const setsOf = (t, k) => (sets?.n ? ` (${k === 'new' ? sets.n[t] ?? 0 : sets.u?.[t]?.length ?? 0})` : '');
 
   const save = async () => {
-    if (plan.manual && !confirm(`${plan.name} está en «Lo decido yo»: así no para solo. Al guardar pasa a Automático y se borran las órdenes de ritmo y batería que tenga. ¿Seguimos?`)) return;
+    if (plan.manual && !confirm(`${plan.name} está en «Lo decido yo»: así no para solo. Al guardar pasa a Automático y se borran las órdenes de ritmo que tenga. ¿Seguimos?`)) return;
     setBusy(true); setMsg(null);
     const { error } = await supabase.rpc('update_race_plan', { p_sim: simId, p_driver: Number(driver), p_stops: list, p_auto: !!plan.manual });
     setBusy(false);
@@ -75,7 +75,7 @@ export default function SealedStrategy({ simId, driver, name = null, sprint = fa
             <div key={i} className="run-row">
               <strong>Parada {i + 1}</strong>
               <label>En la vuelta<input type="number" min={from} max={laps - 1} value={x.lap || ''} onChange={(e) => upd(i, 'lap', Math.round(Number(e.target.value)))} /></label>
-              <label>Pone<select value={x.tyre} onChange={(e) => upd(i, 'tyre', e.target.value)}>{DRY.map((t) => <option key={t} value={t}>{TYRES[t][0]}</option>)}</select></label>
+              <label>Pone<select value={x.tyre} onChange={(e) => upd(i, 'tyre', e.target.value)}>{dry.map((t) => <option key={t} value={t}>{TYRES[t][0]}</option>)}</select></label>
               <label>Juego<select value={x.set} onChange={(e) => upd(i, 'set', e.target.value)}><option value="new">Nuevo{setsOf(x.tyre, 'new')}</option><option value="used">Usado{setsOf(x.tyre, 'used')}</option></select></label>
               <button type="button" className="btn small ghost" onClick={() => setStops(list.filter((_, j) => j !== i))}>Quitar</button>
             </div>

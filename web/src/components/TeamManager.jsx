@@ -9,7 +9,7 @@ import { useQuery, must } from '../lib/useQuery';
 import { useFlags } from '../lib/features';
 import SetupEditor from './SetupEditor';
 import DriverSuggestionsReview from './DriverSuggestionsReview';
-import { TYRE } from '../lib/sim';
+import { TYRE, dryOf, setsOf } from '../lib/sim';
 import { ErrorBox, Loading, Name } from './ui';
 
 const SETUP = [
@@ -128,7 +128,7 @@ export default function TeamManager({ season, teamId, parcActive: parcOn, parc =
 
   if (flags.loading || q.loading || !base.data) return <div style={{ marginTop: 24 }}><Loading rows={3} /></div>;
   if (!q.data) return q.error ? <ErrorBox error={q.error} /> : null;
-  const d = q.data, b = base.data;
+  const b = base.data, d = { ...q.data, kind: b?.circuit[q.data.next?.circuit_id]?.kind }; // el tipo de circuito dice qué gomas hay
   const any = ['upgrade_toggle', 'parts', 'setups', 'session_control', 'tow', 'race_strategy'].some(f) || !!d.next || (d.repairs?.length > 0);
   if (!any && section !== 'motor' && section !== 'desgaste') return null;
   // Un piloto con permisos prestados sólo ve los autos que el jefe le dejó tocar en esa sección
@@ -651,7 +651,7 @@ function AutoTyresBlock({ d, drivers, sessions, teamId, busy, call }) {
   }, [teamId, d.next.id]);
   const [draft, setDraft] = useState({});
   const sess = sessions.filter((s) => /^(practica|clasificacion)/.test(s.session) && new Date(s.starts_at).getTime() > Date.now() + 20 * 60000);
-  const total = Object.values(d.alloc ?? {}).reduce((a, x) => a + (Number(x) || 0), 0) || 13;
+  const total = Object.values(setsOf(d.kind)).reduce((a, x) => a + x, 0);
   const cur = (ses, id) => draft[`${ses}:${id}`] ?? q.data?.appr.find((a) => a.session === ses && a.driver_id === id)?.new_sets ?? 0;
   const mode = q.data?.mode ?? 'auto';
   const save = async () => {
@@ -708,26 +708,25 @@ function AutoTyresBlock({ d, drivers, sessions, teamId, busy, call }) {
 }
 
 /** Juegos con los que arranca el finde cada piloto: lo que eligió el jefe (mig 114) o el reparto de las reglas. */
-function startBag(d, driverId) {
-  return { ...(d.alloc ?? { S: 8, M: 3, H: 2, I: 4, W: 3 }), ...(d.myChoice?.choices?.[driverId]?.alloc ?? {}) };
+function startBag(d) {
+  return setsOf(d.kind); // F2: iguales para todos
 }
 
 function TyresBlock({ d, drivers }) {
-  const alloc = d.alloc ?? { S: 8, M: 3, H: 2, I: 4, W: 3 };
-  const chosen = drivers.some((dr) => d.myChoice?.choices?.[dr.id]);
+  const alloc = setsOf(d.kind), kinds = TY.filter(([k]) => alloc[k]);
   return (
-    <Block title="Neumáticos del fin de semana" hint={`Juegos que le quedan a cada piloto para ${d.next.name}. ${chosen ? 'Cada uno arranca con los juegos que elegiste.' : `Cada uno arranca el fin de semana con ${TY.map(([k, n]) => `${alloc[k] ?? 0} ${n.toLowerCase()}${(alloc[k] ?? 0) === 1 ? '' : 's'}`).join(', ')}.`} Los usados se pueden volver a poner (con el desgaste que tengan).`}>
+    <Block title="Neumáticos del fin de semana" hint={`Juegos que le quedan a cada piloto para ${d.next.name}. Como en la F2, todos arrancan con lo mismo: ${kinds.map(([k, n]) => `${alloc[k]} de ${n.toLowerCase()}`).join(', ')}. En este circuito no hay otros compuestos. Los usados se pueden volver a poner (con el desgaste que tengan).`}>
       <div className="tyre-left">
         {drivers.map((dr) => {
           const last = [...(d.tyres ?? [])].filter((u) => u.driver_id === dr.id).pop();
-          const n = last?.new_left ?? startBag(d, dr.id);
+          const n = last?.new_left ?? startBag(d);
           const used = last?.used ?? {};
           return (
             <div key={dr.id} className="tyre-left-row">
               <strong>{dr.name}</strong>
               <small className="faint">{last ? `Después de ${SESS_NAME[last.session] ?? last.session}` : 'Todavía no usó ninguno'}</small>
               <ul>
-                {TY.map(([k, name, col]) => (
+                {kinds.map(([k, name, col]) => (
                   <li key={k} title={`${name}: ${n[k] ?? 0} nuevos${(used[k] ?? []).length ? `, usados con ${used[k].join(', ')} vueltas` : ''}`}>
                     <i style={{ background: col }} aria-hidden="true" />
                     <span>{name}</span>
@@ -846,21 +845,21 @@ function SetupBlock({ d, drivers, circuit }) {
 
 // ───────────── Salidas a pista y rebufo
 function PlanBlock({ d, drivers, sessions, busy, call, control, tow }) {
+  const dry = dryOf(d.kind);
   const [driver, setDriver] = useState(drivers[0]?.id ?? '');
   const [session, setSession] = useState(sessions[0]?.session ?? '');
   const cur = d.plans.find((p) => p.driver_id === Number(driver) && p.session === session);
   const [mode, setMode] = useState('auto');
   const [runs, setRuns] = useState([]);
   const [towFor, setTowFor] = useState('');
-  const [towSeg, setTowSeg] = useState(3);
-  useEffect(() => { setMode(cur?.mode ?? 'auto'); setRuns(cur?.runs ?? []); setTowFor(cur?.tow_for ?? ''); setTowSeg(cur?.tow_seg ?? 3); }, [driver, session, JSON.stringify(cur ?? null)]); // eslint-disable-line react-hooks/exhaustive-deps -- por contenido: una recarga no pisa lo que estás editando
+  useEffect(() => { setMode(cur?.mode ?? 'auto'); setRuns(cur?.runs ?? []); setTowFor(cur?.tow_for ?? ''); }, [driver, session, JSON.stringify(cur ?? null)]); // eslint-disable-line react-hooks/exhaustive-deps -- por contenido: una recarga no pisa lo que estás editando
   if (!drivers.length || !sessions.length) return control || tow ? <Block title="Salidas a pista y rebufo"><p className="muted">Las sesiones de este fin de semana todavía no están cargadas.</p></Block> : null;
   const quali = session.startsWith('clasificacion');
   const started = new Date(sessions.find((s) => s.session === session)?.starts_at) <= Date.now();
   const mates = drivers.filter((x) => x.id !== Number(driver));
   const upd = (i, k, v) => setRuns(runs.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
   return (
-    <Block title="Salidas a pista, boxes y rebufo" hint="Elegí cuándo sale cada piloto a pista y cuántas vueltas hace antes de volver a boxes, o dejalo en automático. En la clasificación, un piloto le puede dar rebufo al compañero en una tanda.">
+    <Block title="Salidas a pista, boxes y rebufo" hint="Elegí cuándo sale cada piloto a pista y cuántas vueltas hace antes de volver a boxes, o dejalo en automático. En la clasificación, un piloto le puede dar rebufo al compañero.">
       <div className="form-row">
         <div className="field"><label htmlFor="pl-d">Piloto</label><select id="pl-d" value={driver} onChange={(e) => setDriver(e.target.value)}>{drivers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
         <div className="field"><label htmlFor="pl-s">Sesión</label><select id="pl-s" value={session} onChange={(e) => setSession(e.target.value)}>{sessions.map((s) => <option key={s.session} value={s.session}>{SESSIONS[s.session]}</option>)}</select></div>
@@ -870,22 +869,21 @@ function PlanBlock({ d, drivers, sessions, busy, call, control, tow }) {
         <>
           <div className="seg" role="group" aria-label="Modo">
             <button type="button" className={mode === 'auto' ? 'on' : ''} onClick={() => setMode('auto')}>Automático (IA)</button>
-            <button type="button" className={mode === 'manual' ? 'on' : ''} onClick={() => { setMode('manual'); if (!runs.length) setRuns([{ seg: 1, at: 0.2, laps: 3, tyre: 'S' }]); }}>Lo decido yo</button>
+            <button type="button" className={mode === 'manual' ? 'on' : ''} onClick={() => { setMode('manual'); if (!runs.length) setRuns([{ seg: 1, at: 0.2, laps: 3, tyre: dry[0] }]); }}>Lo decido yo</button>
           </div>
           {mode === 'manual' && (
             <div style={{ marginTop: 12 }}>
               {runs.map((r, i) => (
                 <div key={i} className="run-row">
                   <strong>Salida {i + 1}</strong>
-                  {quali && <label>Tanda<select value={r.seg} onChange={(e) => upd(i, 'seg', Number(e.target.value))}>{[1, 2, 3].map((x) => <option key={x} value={x}>Q{x}</option>)}</select></label>}
                   <label>Sale a los {Math.round(r.at * 100)} % {quali ? 'de la tanda' : 'de la sesión'}<input type="range" min="0" max="100" value={Math.round(r.at * 100)} onChange={(e) => upd(i, 'at', Number(e.target.value) / 100)} /></label>
                   {!quali && <label>Vueltas<input type="number" min="1" max="8" value={r.laps} onChange={(e) => upd(i, 'laps', Number(e.target.value))} /></label>}
-                  <label>Neumático<select value={r.tyre} onChange={(e) => upd(i, 'tyre', e.target.value)}>{DRY.map((t) => <option key={t} value={t}>{TYRE[t].name}</option>)}</select></label>
+                  <label>Neumático<select value={r.tyre} onChange={(e) => upd(i, 'tyre', e.target.value)}>{dry.map((t) => <option key={t} value={t}>{TYRE[t].name}</option>)}</select></label>
                   <button type="button" className="btn small ghost" onClick={() => setRuns(runs.filter((_, j) => j !== i))}>Quitar</button>
                 </div>
               ))}
-              {runs.length < 6 && <button type="button" className="btn small dark" onClick={() => setRuns([...runs, { seg: 1, at: 0.5, laps: 3, tyre: 'M' }])}>Agregar salida</button>}
-              <p className="faint" style={{ fontSize: '0.8rem' }}>Entre salida y salida el auto vuelve a boxes. Si dejás una tanda sin salidas, esa la decide la IA.</p>
+              {runs.length < 6 && <button type="button" className="btn small dark" onClick={() => setRuns([...runs, { seg: 1, at: 0.5, laps: 3, tyre: dry[1] }])}>Agregar salida</button>}
+              <p className="faint" style={{ fontSize: '0.8rem' }}>Entre salida y salida el auto vuelve a boxes. Si no ponés ninguna salida, decide la IA.</p>
             </div>
           )}
         </>
@@ -894,11 +892,10 @@ function PlanBlock({ d, drivers, sessions, busy, call, control, tow }) {
         <div className="form-row" style={{ marginTop: 12 }}>
           <div className="field"><label htmlFor="pl-t">Rebufo: {drivers.find((x) => x.id === Number(driver))?.name ?? 'este piloto'} se lo da a…</label>
             <select id="pl-t" value={towFor} onChange={(e) => setTowFor(e.target.value)}><option value="">Nadie</option>{mates.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
-          <div className="field"><label htmlFor="pl-ts">En la tanda</label><select id="pl-ts" value={towSeg} onChange={(e) => setTowSeg(Number(e.target.value))}>{[1, 2, 3].map((x) => <option key={x} value={x}>Q{x}</option>)}</select></div>
         </div>
       )}
       <div className="btn-row" style={{ marginTop: 12 }}>
-        <button className="btn" disabled={busy || started} onClick={() => call(() => supabase.rpc('save_session_plan', { p_race: d.next.id, p_session: session, p_driver: Number(driver), p_mode: control ? mode : 'auto', p_runs: runs, p_tow_for: tow && quali && towFor ? Number(towFor) : null, p_tow_seg: towSeg }), 'Plan guardado.')}>Guardar plan</button>
+        <button className="btn" disabled={busy || started} onClick={() => call(() => supabase.rpc('save_session_plan', { p_race: d.next.id, p_session: session, p_driver: Number(driver), p_mode: control ? mode : 'auto', p_runs: runs, p_tow_for: tow && quali && towFor ? Number(towFor) : null, p_tow_seg: 1 }), 'Plan guardado.')}>Guardar plan</button>
       </div>
     </Block>
   );
@@ -909,12 +906,14 @@ function PlanBlock({ d, drivers, sessions, busy, call, control, tow }) {
 const LIFE = { S: 0.3, M: 0.5, H: 0.72 }; // valores por defecto del motor (si el circuito no tiene los suyos)
 /** Duración de cada compuesto en ESTE Gran Premio (fracción de la carrera): la que cargan los admins por circuito. */
 const lifeIn = (circ, t) => { const v = Number(circ?.tyre_life?.[t]); return Number.isFinite(v) && v > 0 ? v : LIFE[t]; };
-const PRESETS_STRAT = {
-  una: { label: '1 parada', start: 'M', stops: [{ pct: 0.48, tyre: 'H' }] },
-  dos: { label: '2 paradas', start: 'S', stops: [{ pct: 0.3, tyre: 'M' }, { pct: 0.66, tyre: 'S' }] },
-  tres: { label: '3 paradas (agresiva)', start: 'S', stops: [{ pct: 0.24, tyre: 'S' }, { pct: 0.5, tyre: 'M' }, { pct: 0.76, tyre: 'S' }] },
-};
+/** Puntos de partida con los dos compuestos de este circuito [opción, prime]. */
+const presetsStrat = ([o, p]) => ({
+  una: { label: '1 parada', start: p, stops: [{ pct: 0.6, tyre: o }] },
+  alreves: { label: '1 parada, blanda primero', start: o, stops: [{ pct: 0.4, tyre: p }] },
+  dos: { label: '2 paradas (agresiva)', start: o, stops: [{ pct: 0.3, tyre: p }, { pct: 0.7, tyre: o }] },
+});
 function StrategyBlock({ d, drivers, b, busy, call }) {
+  const dry = dryOf(d.kind), [opt, prime] = dry;
   const [driver, setDriver] = useState(drivers[0]?.id ?? '');
   // Fin de semana con sprint: la sprint tiene su propia estrategia
   const hasSprint = !!d.next.sprint;
@@ -924,22 +923,22 @@ function StrategyBlock({ d, drivers, b, busy, call }) {
   const simId = sprint ? d.sprintSim : d.raceSim;
   const row = d.strategies.find((s) => s.driver_id === Number(driver));
   const cur = row ? (sprint ? { plan: row.sprint_plan, custom: row.sprint_custom } : row) : null;
-  const [start, setStart] = useState('M');
-  const [stops, setStops] = useState([{ pct: 0.45, tyre: 'H' }]);
+  const [start, setStart] = useState(prime);
+  const [stops, setStops] = useState([{ pct: 0.6, tyre: opt }]);
   const [startSet, setStartSet] = useState('new');
-  // Se abre el editor detallado (con la estrategia guardada, o 1 parada medio → duro para empezar), salvo que hayas elegido «Automática»
+  // Se abre el editor detallado (con la estrategia guardada, o 1 parada del más duro al más blando para empezar), salvo que hayas elegido «Automática»
   const curKey = JSON.stringify(cur ?? null);
   const [custom, setCustom] = useState(true);
   useEffect(() => {
     const c = cur?.plan === 'custom' ? cur.custom : null;
-    setCustom(cur?.plan !== 'auto'); setStart(c?.start ?? 'M'); setStartSet(c?.start_set ?? 'new');
-    setStops(c ? (c.stops ?? []).map((x) => ({ ...x, set: x.set ?? 'new' })) : sprint ? [] : [{ pct: 0.48, tyre: 'H', set: 'new' }]);
-  }, [driver, curKey, sprint]); // eslint-disable-line react-hooks/exhaustive-deps
+    setCustom(cur?.plan !== 'auto'); setStart(c?.start ?? prime); setStartSet(c?.start_set ?? 'new');
+    setStops(c ? (c.stops ?? []).map((x) => ({ ...x, set: x.set ?? 'new' })) : sprint ? [] : [{ pct: 0.6, tyre: opt, set: 'new' }]);
+  }, [driver, curKey, sprint, prime]); // eslint-disable-line react-hooks/exhaustive-deps
   const circ = b.circuit[d.next.circuit_id];
-  const own = DRY.some((t) => Number(circ?.tyre_life?.[t]) > 0);
+  const own = dry.some((t) => Number(circ?.tyre_life?.[t]) > 0);
   // La duración de cada goma es en vueltas de la carrera larga (en la sprint dura las mismas vueltas)
   const raceTotal = useMemo(() => d.next.laps ?? Math.max(5, Math.round(((circ?.laps ?? 57) * d.settings.race_distance_pct) / 100)), [d.next, b, d.settings]); // eslint-disable-line react-hooks/exhaustive-deps
-  const total = sprint ? Math.max(3, Math.round(raceTotal / 3)) : raceTotal;
+  const total = sprint ? Math.max(3, Math.round(raceTotal * 0.7)) : raceTotal;
   const lifeLaps = (t) => Math.round(lifeIn(circ, t) * raceTotal);
   if (!drivers.length) return null;
   const upd = (i, k, v) => setStops(stops.map((s, j) => (j === i ? { ...s, [k]: v } : s)));
@@ -950,13 +949,13 @@ function StrategyBlock({ d, drivers, b, busy, call }) {
   // Juegos que le quedan al piloto (después de la última sesión): ¿alcanza para esta estrategia?
   const bagNow = (() => {
     const last = [...(d.tyres ?? [])].filter((u) => u.driver_id === Number(driver)).pop();
-    const n = { ...(last?.new_left ?? startBag(d, Number(driver))) };
-    const u = Object.fromEntries(DRY.map((k) => [k, [...(last?.used?.[k] ?? [])].sort((a, c) => a - c)]));
+    const n = { ...(last?.new_left ?? startBag(d)) };
+    const u = Object.fromEntries(dry.map((k) => [k, [...(last?.used?.[k] ?? [])].sort((a, c) => a - c)]));
     return { n, u };
   })();
   const usedLife = Array.isArray(d.next.used_tyre_life) && d.next.used_tyre_life.length === 2 ? d.next.used_tyre_life : null;
   const setWarnings = (() => {
-    const n = { ...bagNow.n }, u = Object.fromEntries(DRY.map((k) => [k, [...bagNow.u[k]]])), out = [];
+    const n = { ...bagNow.n }, u = Object.fromEntries(dry.map((k) => [k, [...bagNow.u[k]]])), out = [];
     const plan = [{ tyre: start, set: startSet, what: 'la largada' }, ...stops.map((x, i) => ({ tyre: x.tyre, set: x.set ?? 'new', what: `la parada ${i + 1}` }))];
     for (const { tyre: t, set, what } of plan) {
       const nm = TYRE[t].name.toLowerCase();
@@ -987,7 +986,7 @@ function StrategyBlock({ d, drivers, b, busy, call }) {
         <div className="sealed-box">
           <strong>La {sprint ? 'sprint' : 'carrera'} ya está armada, pero las paradas se pueden cambiar</strong>
           <p className="muted" style={{ margin: '4px 0 8px' }}>El neumático de largada queda fijo. Elegí en qué vueltas para cada piloto y con qué goma: el automático lo cumple solo, salvo lluvia, Safety Car, un pinchazo o goma muy gastada. También vale durante la carrera, para las paradas que faltan.</p>
-          {drivers.map((x) => <SealedStrategy key={simId + ':' + x.id} simId={simId} driver={x.id} name={x.name} sprint={sprint} />)}
+          {drivers.map((x) => <SealedStrategy key={simId + ':' + x.id} simId={simId} driver={x.id} name={x.name} sprint={sprint} dry={dry} />)}
         </div>
       )}
       {locked ? <p className="faint">{simId ? 'La estrategia de antes de armarse ya no se edita.' : `La ${sprint ? 'sprint' : 'carrera'} ya se corrió.`}</p> : <>
@@ -1005,11 +1004,11 @@ function StrategyBlock({ d, drivers, b, busy, call }) {
         <div style={{ marginTop: 12 }}>
           <div className="btn-row" style={{ marginBottom: 10 }}>
             <span className="faint">Empezar desde:</span>
-            {Object.entries(PRESETS_STRAT).map(([k, p]) => <button key={k} type="button" className="btn small ghost" onClick={() => { setStart(p.start); setStartSet('new'); setStops(p.stops.map((x) => ({ ...x, set: 'new' }))); }}>{p.label}</button>)}
+            {Object.entries(presetsStrat(dry)).map(([k, p]) => <button key={k} type="button" className="btn small ghost" onClick={() => { setStart(p.start); setStartSet('new'); setStops(p.stops.map((x) => ({ ...x, set: 'new' }))); }}>{p.label}</button>)}
           </div>
           <p className="strat-life">
             <strong>Cuánto dura cada neumático en {circ?.name ?? 'este circuito'}</strong> (hasta el bajón; {sprint ? `la sprint tiene ${total} vueltas` : `en una carrera de ${total} vueltas`}):{' '}
-            {DRY.map((t) => <span key={t} className="strat-life-chip" style={{ '--tyre': TYRE[t].color }}><b>{TYRE[t].short}</b> {TYRE[t].name.toLowerCase()} ~{lifeLaps(t)} v</span>)}
+            {dry.map((t) => <span key={t} className="strat-life-chip" style={{ '--tyre': TYRE[t].color }}><b>{TYRE[t].short}</b> {TYRE[t].name.toLowerCase()} ~{lifeLaps(t)} v</span>)}
             <small className="faint">{own ? ' Valores cargados por los admins para este Gran Premio.' : ' Este circuito todavía no tiene valores propios: son los de referencia.'}</small>
           </p>
           {/* La carrera de punta a punta, con cada stint en el color de su neumático */}
@@ -1022,26 +1021,26 @@ function StrategyBlock({ d, drivers, b, busy, call }) {
           </div>
           <div className="strat-scale faint"><span>V1</span><span>V{Math.round(total / 2)}</span><span>V{total}</span></div>
           <div className="run-row"><strong>Largada</strong>
-            <label>Neumático<select value={start} onChange={(e) => setStart(e.target.value)}>{DRY.map((t) => <option key={t} value={t}>{TYRE[t].name} (aguanta ~{lifeLaps(t)} v)</option>)}</select></label>
+            <label>Neumático<select value={start} onChange={(e) => setStart(e.target.value)}>{dry.map((t) => <option key={t} value={t}>{TYRE[t].name} (aguanta ~{lifeLaps(t)} v)</option>)}</select></label>
             <label>Juego<select value={startSet} onChange={(e) => setStartSet(e.target.value)}><option value="new">Nuevo ({bagNow.n[start] ?? 0})</option><option value="used">Usado ({bagNow.u[start]?.length ?? 0})</option></select></label></div>
           {stops.map((s, i) => (
             <div key={i} className="run-row">
               <strong>Parada {i + 1}</strong>
               <label>En la vuelta <b>{lapOf(s.pct)}</b><input type="range" min="6" max="92" value={Math.round(s.pct * 100)} onChange={(e) => upd(i, 'pct', Number(e.target.value) / 100)} aria-label={`Vuelta de la parada ${i + 1}`} /></label>
-              <label>Pone<select value={s.tyre} onChange={(e) => upd(i, 'tyre', e.target.value)}>{DRY.map((t) => <option key={t} value={t}>{TYRE[t].name} (~{lifeLaps(t)} v)</option>)}</select></label>
+              <label>Pone<select value={s.tyre} onChange={(e) => upd(i, 'tyre', e.target.value)}>{dry.map((t) => <option key={t} value={t}>{TYRE[t].name} (~{lifeLaps(t)} v)</option>)}</select></label>
               <label>Juego<select value={s.set ?? 'new'} onChange={(e) => upd(i, 'set', e.target.value)}><option value="new">Nuevo ({bagNow.n[s.tyre] ?? 0})</option><option value="used">Usado ({bagNow.u[s.tyre]?.length ?? 0})</option></select></label>
               <button type="button" className="btn small ghost" disabled={!sprint && stops.length < 2} onClick={() => setStops(stops.filter((_, j) => j !== i))}>Quitar</button>
             </div>
           ))}
-          {stops.length < 3 && <button type="button" className="btn small dark" onClick={() => setStops([...stops, { pct: Math.min(0.9, (stops[stops.length - 1]?.pct ?? 0.3) + 0.2), tyre: 'S', set: 'new' }])}>Agregar parada</button>}
+          {stops.length < 3 && <button type="button" className="btn small dark" onClick={() => setStops([...stops, { pct: Math.min(0.9, (stops[stops.length - 1]?.pct ?? 0.3) + 0.2), tyre: opt, set: 'new' }])}>Agregar parada</button>}
           <ul className="strat-notes">
             {setWarnings.map((w, i) => <li key={'s' + i} className="warn">⚠️ {w}</li>)}
-            <li>Juegos que le quedan: {DRY.map((t) => `${TYRE[t].name.toLowerCase()} ${bagNow.n[t] ?? 0} nuevos${bagNow.u[t].length ? ` + ${bagNow.u[t].length} usados (${bagNow.u[t].map((a) => `${a}v`).join(', ')})` : ''}`).join(' · ')}.{usedLife ? ` En esta carrera los usados llegan con ${usedLife[0]}–${usedLife[1]} % de vida.` : ' Un usado arranca con el desgaste que ya tiene: dura menos que uno nuevo.'}</li>
-            <li>Cada parada cuesta el tiempo de entrar y salir de boxes (más o menos 20 segundos según el circuito y tu pit crew).</li>
+            <li>Juegos que le quedan: {dry.map((t) => `${TYRE[t].name.toLowerCase()} ${bagNow.n[t] ?? 0} nuevos${bagNow.u[t].length ? ` + ${bagNow.u[t].length} usados (${bagNow.u[t].map((a) => `${a}v`).join(', ')})` : ''}`).join(' · ')}.{usedLife ? ` En esta carrera los usados llegan con ${usedLife[0]}–${usedLife[1]} % de vida.` : ' Un usado arranca con el desgaste que ya tiene: dura menos que uno nuevo.'}</li>
+            <li>Cada parada cuesta el tiempo de entrar y salir de boxes (más o menos 25 segundos según el circuito y tu pit crew).</li>
             {tooLong.map(([t, a, z]) => <li key={a} className="warn">⚠️ El stint de {TYRE[t].name.toLowerCase()} de las vueltas {a} a {z} es más largo de lo que aguanta en este circuito (~{lifeLaps(t)} v): al final va a perder mucho ritmo.</li>)}
-            {oneCompound && !sprint && <li className="warn">⚠️ Usás un solo compuesto en seco: si no llueve, el equipo agrega una parada al final para cumplir la regla de los dos compuestos.</li>}
+            {oneCompound && !sprint && <li className="warn">⚠️ Usás un solo compuesto: en la principal hay que parar una vez y usar los dos. Si no llueve, el equipo agrega una parada al final.</li>}
             {!ordered && <li className="warn">⚠️ Las paradas tienen que ir en orden y separadas al menos unas vueltas.</li>}
-            <li>Si llueve, el equipo pone intermedios o de lluvia aunque no esté en el plan. Con Safety Car puede adelantar una parada si conviene.</li>
+            <li>Si llueve, el equipo pone las de lluvia (en la F2 no hay intermedios) aunque no esté en el plan. Con Safety Car puede adelantar una parada si conviene.</li>
           </ul>
         </div>
       )}

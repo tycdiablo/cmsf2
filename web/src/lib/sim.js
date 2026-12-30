@@ -420,3 +420,8 @@ export function liveSplits(car, t, lastSecs, baseMs) {
   const a = done.length;
   return { lapMs: t - b[0], done, active: a, prog: Math.max(0, Math.min(1, (t - b[a]) / Math.max(1, b[a + 1] - b[a]))), closedAt: a ? b[a] : null };
 }
+
+/** Compuestos de seco del fin de semana [opción, prime] según el tipo de circuito (igual que COMPOUNDS en sim/rt.js; lo compara rt.test.mjs). */
+export const COMPOUNDS = { lento: ['S', 'M'], mixto: ['S', 'H'], velocidad: ['M', 'H'] };
+export const dryOf = (kind) => COMPOUNDS[kind] ?? COMPOUNDS.mixto;
+export const setsOf = (kind) => { const [o, p] = dryOf(kind); return { S: 0, M: 0, H: 0, I: 0, W: 3, [o]: 2, [p]: 3 }; };

@@ -27,12 +27,14 @@ repo de la F1.** El historial de abajo es el de la F1 y describe cómo funciona 
   - `src/components/DriverSuggestionsReview.jsx` — bandeja del jefe para aprobar/rechazar lo que propone cada piloto.
   - `src/components/SocialPost.jsx` — posteo con me gusta, favoritos y comentarios.
   - `src/lib/sessionClock.js` — reloj de prácticas/qualy con banderas rojas (el reloj se detiene).
-  - `src/sim/rt.js` — **motor en tiempo real paso a paso** (`cmsf2-rt/1`, el que usan las sesiones nuevas con el interruptor `rt_engine`) y `src/sim/live.js` —
+  - `src/sim/rt.js` — **motor en tiempo real paso a paso** (`cmsf2-rt/2`, el que usan las sesiones nuevas con el interruptor `rt_engine`) y `src/sim/live.js` —
     motor anterior (`cmsf2-sim/9`), del que rt.js toma piezas (`kit`). Después de tocar cualquiera: `npm run sync:engine`.
+    Reglas propias de la F2 (constante `F2` y `COMPOUNDS` en rt.js): dos compuestos por circuito, sin intermedios ni mantas, una parada obligatoria en la
+    principal, una sola tanda de clasificación (se guarda como `Q1`), sprint con los diez primeros al revés y sin batería (`bat` y `ers` no vienen). Mig 153.
   - `public/tracks/` — circuitos en 3D (`tracks.json` + `sakhir.glb`). Scripts para agregar otro: `scripts/circuito-3d/LEEME.md`.
   - `public/models/` — modelo 3D del auto y plantilla de livery.
   - `public/sounds/engine/` — sonido de motor real (V8). Ver `LEEME.md` ahí: `engine.json` + loops `.ogg`.
-- `supabase/migrations/` — migraciones SQL numeradas (la última es `20261226000151_records_simulador.sql`, aplicada el 25/12).
+- `supabase/migrations/` — migraciones SQL numeradas (la última es `20261227000153_reglas_f2.sql`, aplicada el 30/12).
 - `supabase/functions/` — Edge Functions: `live-tick`, `simulate-race`, `generate-news`, `press-room`, `ai-assist`.
   Se despliegan con un `index.ts` mínimo que importa el código del repo desde jsdelivr fijado a un commit.
 - Proyecto de Supabase: `irhcbafjxzlmvxzjebpc`.

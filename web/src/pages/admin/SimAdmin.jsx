@@ -10,7 +10,7 @@ import { useSaver, Field } from './shared';
 const STATUS = { programada: 'Lista, por empezar', en_vivo: 'En vivo', terminada: 'Terminada', anulada: 'Anulada' };
 const LABEL = { practica1: 'Práctica 1', practica2: 'Práctica 2', practica3: 'Práctica 3', practica4: 'Práctica 4', practica5: 'Práctica 5', clasificacion_sprint: 'Clasificación sprint', sprint: 'Sprint', clasificacion: 'Clasificación', carrera: 'Carrera' };
 const ALL = ['practica1', 'practica2', 'practica3', 'practica4', 'practica5', 'clasificacion_sprint', 'sprint', 'clasificacion', 'carrera'];
-const baseSessions = (r) => (r.sprint ? ['practica1', 'clasificacion_sprint', 'sprint', 'clasificacion', 'carrera'] : ['practica1', 'practica2', 'practica3', 'clasificacion', 'carrera']);
+const baseSessions = (r) => (r.sprint ? ['practica1', 'clasificacion', 'sprint', 'carrera'] : ['practica1', 'clasificacion', 'carrera']);
 /** Las sesiones del fin de semana: las de siempre + las que los admins agregaron (por ejemplo una Práctica 4) */
 const sessionsOf = (r, rows, extra = []) => {
   const have = new Set([...baseSessions(r), ...rows.filter((x) => x.race_id === r.id).map((x) => x.session), ...extra]);
@@ -26,7 +26,7 @@ function SessionRow({ race, session, row, sim, onSaved, onSeal, onCancel, busy, 
   const raceStart = session === 'carrera' ? race.starts_at : session === 'sprint' ? race.sprint_at : null;
   const [f, setF] = useState({
     starts_at: toArg(row?.starts_at ?? raceStart), mode: row?.mode ?? 'progresiva', auto: row?.auto ?? false,
-    lead_minutes: row?.lead_minutes ?? 15, duration_min: row?.duration_min ?? (session.startsWith('practica') ? 20 : session.startsWith('clasificacion') ? 18 : ''),
+    lead_minutes: row?.lead_minutes ?? 15, duration_min: row?.duration_min ?? (session.startsWith('practica') ? 20 : session.startsWith('clasificacion') ? 30 : ''),
     q1_min: row?.q1_min ?? '', q2_min: row?.q2_min ?? '', q3_min: row?.q3_min ?? '',
   });
   const isQuali = session.startsWith('clasificacion');
@@ -38,7 +38,7 @@ function SessionRow({ race, session, row, sim, onSaved, onSeal, onCancel, busy, 
       const r = await supabase.from('race_sessions').upsert({
         race_id: race.id, session, starts_at: starts, mode: isRace(session) ? 'progresiva' : f.mode, auto: f.auto,
         lead_minutes: Number(f.lead_minutes) || 15, duration_min: isRace(session) ? null : Number(f.duration_min) || null,
-        ...(isQuali ? { q1_min: Number(f.q1_min) || null, q2_min: Number(f.q2_min) || null, q3_min: Number(f.q3_min) || null } : {}),
+        ...(isQuali ? { q1_min: Number(f.q1_min) || null, q2_min: null, q3_min: null } : {}),
       });
       if (r.error) throw r.error;
       if (isRace(session)) {
@@ -77,9 +77,9 @@ function SessionRow({ race, session, row, sim, onSaved, onSeal, onCancel, busy, 
         </select>)}</td>
       <td>{!isRace(session) && <input type="number" min="5" max="120" value={f.duration_min} onChange={set('duration_min')} disabled={sealed} style={{ width: 70 }} aria-label="Duración en minutos" />}
         {isQuali && (
-          <div style={{ display: 'flex', gap: 4, marginTop: 4, flexWrap: 'wrap' }} title="Minutos de cada tanda. Vacío: se reparte la duración de la sesión.">
-            {['q1_min', 'q2_min', 'q3_min'].map((k, i) => (
-              <label key={k} className="faint" style={{ fontSize: '0.75rem' }}>Q{i + 1} <input type="number" min="1" max="60" step="0.5" value={f[k]} onChange={set(k)} disabled={sealed} style={{ width: 52 }} aria-label={`Minutos de la Q${i + 1}`} /></label>
+          <div style={{ display: 'flex', gap: 4, marginTop: 4, flexWrap: 'wrap' }} title="Minutos de la tanda (en la F2 hay una sola). Vacío: toda la sesión.">
+            {['q1_min'].map((k, i) => (
+              <label key={k} className="faint" style={{ fontSize: '0.75rem' }}>Tanda <input type="number" min="1" max="60" step="0.5" value={f[k]} onChange={set(k)} disabled={sealed} style={{ width: 52 }} aria-label="Minutos de la tanda" /></label>
             ))}
           </div>
         )}</td>

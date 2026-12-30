@@ -134,7 +134,7 @@ function BossWall({ sim, info }) {
               <div><dt>Neumático</dt><dd>{c.tyre ? <><i className="tyre-dot" style={{ background: TYRE[c.tyre]?.color }} /> {TYRE[c.tyre]?.name} · {c.age} v</> : '—'}</dd></div>
               <div><dt>Desgaste</dt><dd><span className="bar"><i style={{ width: `${Math.min(100, v.wear_pct ?? 0)}%`, background: (v.wear_pct ?? 0) > 85 ? '#e10600' : (v.wear_pct ?? 0) > 60 ? '#f5c400' : '#19c26b' }} /></span> {v.wear_pct ?? '—'} %</dd></div>
               <div><dt>Le quedan</dt><dd>{c.laps_left ?? '—'} v</dd></div>
-              <div><dt>Batería</dt><dd>{v.battery ?? '—'} % {v.ers ? <small className="faint">({{ attack: 'ataque', balanced: 'balanceado', recharge: 'recarga' }[v.ers] ?? v.ers})</small> : null}</dd></div>
+              {v.battery != null && <div><dt>Batería</dt><dd>{v.battery} % {v.ers ? <small className="faint">({{ attack: 'ataque', balanced: 'balanceado', recharge: 'recarga' }[v.ers] ?? v.ers})</small> : null}</dd></div>}
               <div><dt>Frenos</dt><dd>{v.brakes != null ? `${v.brakes} %` : '—'}</dd></div>
               {v.tyre_c != null && <div><dt>Goma</dt><dd>{v.tyre_c} °C</dd></div>}
               <div><dt>Ritmo</dt><dd>{{ push: 'Atacar', conserve: 'Cuidar', normal: 'Normal' }[v.pace ?? c.pace] ?? c.pace}</dd></div>
@@ -145,7 +145,7 @@ function BossWall({ sim, info }) {
               <LineChart height={170} title="Esta sesión (desde que abriste la página, al ritmo de la transmisión)" xLabel="segundos" yLabel="%" yMin={0} yMax={100}
                 series={[
                   { key: 'w', label: 'Desgaste', color: '#e10600', points: pts('wear') },
-                  { key: 'b', label: 'Batería', color: '#2b7bd8', points: pts('bat') },
+                  ...(v.battery != null ? [{ key: 'b', label: 'Batería', color: '#2b7bd8', points: pts('bat') }] : []),
                   { key: 'k', label: 'Frenos', color: '#ff8a00', dash: '4 3', points: pts('brk') },
                 ]} />
             )}

@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth';
 import { useFlag } from '../lib/features';
 import { useLiveWall } from '../lib/liveWall';
 import SealedStrategy from './SealedStrategy';
+import { dryOf } from '../lib/sim';
 
 const TYRES = { S: ['Blando', '#e10600'], M: ['Medio', '#ffd400'], H: ['Duro', '#f4f4f7'], I: ['Intermedio', '#39b54a'], W: ['Lluvia', '#2b7bd8'] };
 const TYRE_OPT = { S: 95, M: 100, H: 105, I: 72, W: 62 }; // temperatura ideal de cada compuesto (igual que TUNE.tyreOpt en src/sim/rt.js)
@@ -59,7 +60,7 @@ export default function BossPanel({ sim, info }) {
     if (!error) window.dispatchEvent(new Event('cmsf2-boss-refresh'));
     return !error;
   };
-  const f = (id) => ({ tyre: race ? 'M' : 'S', kind: 'push', laps: '', set: 'new', ...form[id] });
+  const f = (id) => ({ tyre: dryOf(sim.input?.circuit?.kind)[race ? 1 : 0], kind: 'push', laps: '', set: 'new', ...form[id] });
   const setF = (id, k, v) => setForm((x) => ({ ...x, [id]: { ...x[id], [k]: v } }));
 
   // Rebufo con criterio: si el que da está atrás en vuelta rápida no puede (perdería su vuelta);
@@ -86,7 +87,7 @@ export default function BossPanel({ sim, info }) {
       <h2 id="boss-h" className="h3" style={{ marginTop: 0 }}>Muro de boxes</h2>
       <p className="faint" style={{ margin: '0 0 10px', fontSize: '0.85rem' }}>
         Cada piloto va en automático hasta que elegís <b>Lo decido yo</b>. Las órdenes valen {when} y quedan registradas.
-        {sim.session.startsWith('clasificacion') && <> En la qualy, con <b>Lo decido yo</b> tenés que mandarlo a pista en <b>cada tanda (Q1, Q2 y Q3)</b>: si no, se queda en boxes.</>}
+        {sim.session.startsWith('clasificacion') && <> En la qualy, con <b>Lo decido yo</b> tenés que mandarlo a pista vos: es una sola tanda y, si no sale, se queda sin tiempo.</>}
       </p>
       {msg && <div className={'msg ' + (msg.err ? 'err' : 'ok')} role="status">{msg.t}{msg.again && <> <button type="button" className="btn small" disabled={busy} onClick={msg.again.go}>{msg.again.label}</button> <button type="button" className="btn small ghost" onClick={() => setMsg(null)}>No</button></>}</div>}
       <div className="boss-cars">
@@ -207,7 +208,7 @@ export default function BossPanel({ sim, info }) {
                   <small className="faint" style={{ flexBasis: '100%' }}>Vueltas: cuántas vueltas con tiempo hace y vuelve solo a boxes. Si lo dejás vacío, sigue en pista hasta que lo llames con "Entrar a boxes".</small>
                 </div>
               ))}
-              {race && !c.is_out && canAny(me, ['boxes', 'estrategia'], c.driver_id) && <SealedStrategy simId={sim.id} driver={c.driver_id} sets={bag} />}
+              {race && !c.is_out && canAny(me, ['boxes', 'estrategia'], c.driver_id) && <SealedStrategy simId={sim.id} driver={c.driver_id} sets={bag} dry={dryOf(sim.input?.circuit?.kind)} />}
             </article>
           );
         })}

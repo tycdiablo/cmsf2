@@ -1,6 +1,6 @@
-// Pruebas del motor en tiempo real paso a paso (cmsf2-rt/1).  Uso: node src/sim/rt.test.mjs
+// Pruebas del motor en tiempo real paso a paso (cmsf2-rt/2).  Uso: node src/sim/rt.test.mjs
 import { makeRng } from './live.js';
-import { initState, advance, runAll, toOutput, makeRnd, pathOf, radar, ENGINE_VERSION } from './rt.js';
+import { initState, advance, runAll, toOutput, makeRnd, pathOf, radar, ENGINE_VERSION, COMPOUNDS, f2Sets, asF2, context, F2 } from './rt.js';
 
 import { liveTower, keepTrails, trailAt, replayPositions } from '../lib/timing.js';
 
@@ -12,8 +12,8 @@ export function makeInput({ session = 'carrera', n = 20, laps = 20, rain = 0, ki
   const drivers = [...Array(n)].map((_, i) => ({ id: i + 1, name: 'Piloto ' + (i + 1), team_id: (i >> 1) + 1, rating: 90 - i, number: i + 1 })), teams = [...new Set(drivers.map((d) => d.team_id))];
   return { engine: ENGINE_VERSION, race: { id: 1, name: 'GP de Prueba', round: 1, sprint, session }, grid: drivers.map((d) => d.id), physics, features: { team_orders: true, team_radios: true, defend_v2: true, box_v2: true },
     circuit: { slug: 'x', name: 'X', laps, real_laps: 53, base_lap_ms: 88000, kind, overtaking: 55, pit_loss_ms: 21000, corners: ['la 1'], turns: 14, drs_zones: 2, tyre_life: { S: 0.3, M: 0.5, H: 0.72 } },
-    format: session.startsWith('practica') ? { duration_ms: 1500000 } : session.startsWith('clasificacion') ? { q1_ms: 480000, q2_ms: 420000, q3_ms: 360000, break_ms: 60000 } : undefined,
-    tyre_sets: { default: { S: 8, M: 3, H: 2, I: 4, W: 3 } }, weather: { air_c: 22, track_c: 33, wind_kmh: 6, wind_dir: 90, humidity: 50, rain_prob: rain }, teams: teams.map((id) => ({ id, name: 'Equipo ' + id })), drivers,
+    format: session.startsWith('practica') ? { duration_ms: 1500000 } : session.startsWith('clasificacion') ? { q1_ms: 1500000 } : undefined,
+    tyre_sets: { default: f2Sets(kind) }, weather: { air_c: 22, track_c: 33, wind_kmh: 6, wind_dir: 90, humidity: 50, rain_prob: rain }, teams: teams.map((id) => ({ id, name: 'Equipo ' + id })), drivers,
     cars: teams.map((id) => ({ team_id: id, power: 60, drag: 45, downforce: 60, grip: 60, efficiency: 55, tyre_wear: 55, reliability: 60, pit_crew: 60 })), ...extra };
 }
 /** Como lo corre el servidor: cada ~3 s, guardando el estado como JSON y con las órdenes que llegaron hasta ese momento. */
@@ -64,14 +64,14 @@ for (const [i, cfg] of [{}, { rain: 95 }, { kind: 'lento' }, { kind: 'velocidad'
   if (seen < 4) fail('muy pocos casos de boxes');
   ok(`boxes: la orden se cumple una vez y la cancelación vale (${seen} casos)`);
 }
-// 3) Las órdenes pegan enseguida: batería, frenos y ritmo a mitad de vuelta
+// 3) Las órdenes pegan enseguida: frenos y ritmo a mitad de vuelta. No hay batería (una orden vieja de ERS no hace nada)
 {
   const input = makeInput({ laps: 14 }), at = {};
-  live(input, 31, [{ id: 1, t: 100000, driver_id: 8, kind: 'ers', value: 'attack' }, { id: 2, t: 100000, driver_id: 8, kind: 'pace', value: 'push' }, { id: 3, t: 400000, driver_id: 8, kind: 'pace', value: 'conserve' }, { id: 4, t: 400000, driver_id: 8, kind: 'ers', value: 'recharge' }], (st, h) => { at[h] = { ...st.cars[8] }; });
-  if (!(at[111000].ers === 'attack' && at[111000].pace === 'push')) fail('la orden no se aplicó en 10 s');
-  if (!(at[111000].bat < at[99000].bat)) fail('atacar no gastó batería');
+  live(input, 31, [{ id: 1, t: 100000, driver_id: 8, kind: 'ers', value: 'attack' }, { id: 2, t: 100000, driver_id: 8, kind: 'pace', value: 'push' }, { id: 3, t: 400000, driver_id: 8, kind: 'pace', value: 'conserve' }], (st, h) => { at[h] = { ...st.cars[8] }; });
+  if (at[111000].pace !== 'push') fail('la orden no se aplicó en 10 s');
+  if (at[111000].bat != null || at[111000].ers != null) fail('un F2 no tiene batería');
   if (!(at[492000].brk < at[399000].brk - 15)) fail(`los frenos no se enfriaron en una vuelta (${at[399000].brk} → ${at[492000].brk})`);
-  ok(`frenos: ${at[399000].brk} % atacando → ${at[492000].brk} % una vuelta después de cuidar; batería ${at[399000].bat} % → ${at[492000].bat} %`);
+  ok(`frenos: ${at[399000].brk} % atacando → ${at[492000].brk} % una vuelta después de cuidar; sin batería`);
 }
 // 4) Bandera roja a mano, retiro, dejar pasar, defender y órdenes rotas: no se cuelga
 {
@@ -103,13 +103,37 @@ for (const [i, cfg] of [{}, { rain: 95 }, { kind: 'lento' }, { kind: 'velocidad'
   if (jump > 0.02) fail(`salto de ${(jump * 100).toFixed(1)} % de vuelta en un cuarto de segundo`); if (bad) fail(`${bad} diferencias absurdas`);
   ok(`transmisión continua: ${checked} cuadros sin saltos (máximo ${(jump * 100).toFixed(2)} % de vuelta por cuadro)`);
 }
-{ // Clasificación: cada eliminado queda en el orden de su tiempo en la tanda donde quedó afuera, y la torre de la página da lo mismo
-  for (let k = 0; k < 4; k++) {
-    const q = runAll(makeInput({ session: 'clasificacion', extra: { grid: undefined } }), rnd(70 + k)).quali, t = (r) => r ?? 9e9;
-    const tail = [['q1', q.slice(15)], ['q2', q.slice(10, 15)], ['q3', q.slice(0, 10)]];
-    for (const [key, rows] of tail) for (let i = 1; i < rows.length; i++) if (t(rows[i][key]) < t(rows[i - 1][key])) fail(`clasificación desordenada en la ${key}: ${rows.map((r) => r[key]).join(' ')}`);
+{ // Clasificación: una sola tanda, ordenada por tiempo
+  for (let k = 0; k < 8; k++) {
+    const q = runAll(makeInput({ session: 'clasificacion', extra: { grid: undefined } }), rnd(70 + k)).quali;
+    if (q.some((r) => r.q2 != null || r.q3 != null || r.best !== r.q1)) fail('la F2 tiene una sola tanda');
+    for (let i = 1; i < q.length; i++) if ((q[i].best ?? 9e9) < (q[i - 1].best ?? 9e9)) fail('clasificación desordenada');
   }
-  ok('clasificación: los eliminados de la Q1 y la Q2 quedan ordenados por su tiempo');
+  ok('clasificación: una sola tanda, ordenada por tiempo');
+}
+{ // Reglas de la F2: gomas, parada obligatoria y dos compuestos
+  const { COMPOUNDS: page } = await import('data:text/javascript,' + encodeURIComponent((await import('node:fs')).readFileSync(new URL('../lib/sim.js', import.meta.url), 'utf8').match(/export const COMPOUNDS = .*/)[0]));
+  if (JSON.stringify(page) !== JSON.stringify(COMPOUNDS)) fail('los compuestos de la página no son los del motor');
+  const idx = (await import('node:fs')).readFileSync(new URL('../../../supabase/functions/simulate-race/index.ts', import.meta.url), 'utf8');
+  for (const [k, [o, p]] of Object.entries(COMPOUNDS)) if (!idx.includes(`${k}: ['${o}', '${p}']`)) fail('los compuestos del servidor no son los del motor');
+  if (!idx.includes(`'${ENGINE_VERSION}'`)) fail('el servidor pide otra versión del motor');
+  if (asF2('M', ['S', 'H']) !== 'H' || asF2('H', ['S', 'M']) !== 'M' || asF2('S', ['M', 'H']) !== 'M' || asF2('I', ['S', 'M']) !== 'W') fail('compuesto equivalente');
+  let stops = 0, n = 0, pen = 0;
+  for (const kind of ['lento', 'mixto', 'velocidad']) for (let s = 0; s < 8; s++) for (const laps of [15, 30]) for (const rain of [0, s % 2 ? 90 : 0]) {
+    const input = makeInput({ kind, laps, rain, extra: s % 3 ? {} : { custom_strategies: [{ driver_id: 4, start: 'M', stops: [{ pct: 0.5, tyre: 'I' }] }] } }), o = runAll(input, rnd(1200 + s * 7 + laps)), X = context(input);
+    const by = new Map(); for (const l of o.laps) by.set(l.driver_id, [...(by.get(l.driver_id) ?? []), l]);
+    for (const l of o.laps) if (l.tyre && l.tyre !== 'W' && !COMPOUNDS[kind].includes(l.tyre)) fail(`${kind}: ${l.tyre} no existe este fin de semana`);
+    for (const x of o.results.filter((y) => y.status === 'fin')) {
+      n++; stops += x.pits; const used = new Set(by.get(x.driver_id).map((l) => l.tyre)), plus = o.events.some((e) => /\+30 segundos/.test(e.text) && e.drivers.includes(x.driver_id)); if (plus) pen++;
+      if (!plus && (x.pits < 1 || (used.size < 2 && !used.has('W')))) fail(`${kind} ${laps} v: el ${x.driver_id} terminó sin cumplir (${[...used]}, ${x.pits} paradas) y sin sanción`);
+    }
+    if (X.minStop < 1 || X.minStop > F2.minStop) fail('vuelta de la parada obligatoria');
+  }
+  if (pen > n * 0.02) fail(`el automático se olvida de la parada obligatoria (${pen} de ${n})`);
+  const one = (value) => runAll(makeInput({ laps: 30, extra: {} }), rnd(1300), [{ id: 1, t: 10, driver_id: 5, kind: 'manual' }, ...value]);
+  const none = one([]); if (none.results.find((x) => x.driver_id === 5).status === 'fin' && !none.events.some((e) => /\+30 segundos/.test(e.text) && e.drivers.includes(5)) && none.results.find((x) => x.driver_id === 5).pits === 0) fail('sin parar no hubo sanción');
+  for (let s = 0; s < 6; s++) { const o = runAll(makeInput({ session: 'sprint', sprint: true, laps: 20 }), rnd(1400 + s)); if (o.events.some((e) => /\+30 segundos/.test(e.text))) fail('la sprint no tiene parada obligatoria'); }
+  ok(`reglas F2: ${n} autos cumplieron (${(stops / n).toFixed(2)} paradas de promedio, ${pen} sancionados), sprint sin parada obligatoria`);
 }
 { // Torre de la repetición: en la meta da el resultado oficial, al empezar da la grilla y las diferencias siempre crecen
   const input = makeInput({ laps: 15, rain: 40 }), o = runAll(input, rnd(81)), by = new Map();
@@ -124,7 +148,7 @@ for (const [i, cfg] of [{}, { rain: 95 }, { kind: 'lento' }, { kind: 'velocidad'
 }
 { // Circuito real (sectores y rectas medidos): cada sector dura lo suyo, el auto de motor gana en las rectas y el de carga en las curvas
   const { trazado } = await import('../../../supabase/functions/simulate-race/trazados.js'), med = (a) => a.sort((x, y) => x - y)[a.length >> 1];
-  const run = (slug, ex) => runAll(makeInput({ laps: 12, extra: { circuit: { ...makeInput({ laps: 12 }).circuit, ...(slug ? trazado(slug) : {}) }, ...ex } }), rnd(90));
+  const run = (slug, ex) => runAll(makeInput({ laps: 12, session: 'sprint', sprint: true /* sin paradas: se miden vueltas limpias */, extra: { circuit: { ...makeInput({ laps: 12 }).circuit, ...(slug ? trazado(slug) : {}) }, ...ex } }), rnd(90));
   const share = (o, id) => { const L = o.laps.filter((l) => l.secs && l.lap > 3 && l.lap < 9 && (!id || l.driver_id === id)); return [0, 1, 2].map((k) => med(L.map((l) => l.secs[k] / l.lap_ms))); };
   for (const slug of ['spa-francorchamps', 'suzuka', 'yas-marina', 'montecarlo']) {
     const want = trazado(slug).sectors, got = share(run(slug)); if (want.some((x, k) => Math.abs(x - got[k]) > 0.012)) fail(`sectores de ${slug}: ${got.map((x) => x.toFixed(3))} ≠ ${want}`);

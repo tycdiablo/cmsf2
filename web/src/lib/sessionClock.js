@@ -30,6 +30,7 @@ export function segments(sim) {
   const f = sim.input.format ?? {};
   const base = sim.input.circuit.base_lap_ms;
   if (sim.session.startsWith('practica')) { const d = f.duration_ms ?? 1800000; return [{ name: 'FP', start: 0, end: d, flag: d + base, keep: 0 }]; }
+  if (String(sim.input.engine ?? '').startsWith('cmsf2-rt')) { const d = f.q1_ms ?? 1800000; return [{ name: 'Q1', start: 0, end: d, flag: d + base, keep: 0 }]; } // F2: una sola tanda
   const n = sim.input.drivers.length;
   const cut2 = n > 15 ? n - Math.ceil((n - 10) / 2) : n;
   const list = cut2 === n ? [[1, Math.min(10, n)], [3, 0]] : [[1, cut2], [2, Math.min(10, cut2)], [3, 0]];

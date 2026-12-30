@@ -42,7 +42,7 @@ export default function WeekendSessions({ race, b, season }) {
   const cur = sims.find((s) => s.id === tab) ?? sims[sims.length - 1];
   const list = rows.filter((r) => r.sim_id === cur.id);
   const top = list[0]?.best_ms ?? null;
-  const quali = cur.session.startsWith('clasificacion');
+  const quali = cur.session.startsWith('clasificacion'), three = quali && list.some((r) => r.q2_ms); // las de la F2 son de una sola tanda
   const teamOf = (id) => teamIn(b.team[b.driver[id]?.team_id], season.number);
 
   return (
@@ -58,13 +58,13 @@ export default function WeekendSessions({ race, b, season }) {
         <PressLink simId={cur.id} />
         <ShareImageButton build={() => ({
           title: race.name, subtitle: `${LABEL[cur.session]} · ${season.name}`, file: `${race.name}-${cur.session}`,
-          columns: quali ? ['Tiempo', 'Tanda'] : ['Mejor vuelta', 'Dif.'],
+          columns: quali ? (three ? ['Tiempo', 'Tanda'] : ['Tiempo', 'Dif.']) : ['Mejor vuelta', 'Dif.'],
           rows: list.map((r) => {
             const t = teamOf(r.driver_id);
             const seg = quali ? (r.q3_ms ? ['Q3', r.q3_ms] : r.q2_ms ? ['Q2', r.q2_ms] : ['Q1', r.q1_ms]) : null;
             return {
               pos: r.pos, name: b.driver[r.driver_id]?.name ?? '?', team: t?.name ?? '', color: t?.color_primary,
-              values: quali ? [seg[1] ? fmtMs(seg[1]) : '—', seg[0]] : [r.best_ms ? fmtMs(r.best_ms) : '—', r.pos === 1 ? '' : gap(r.best_ms, top)],
+              values: quali ? [seg[1] ? fmtMs(seg[1]) : '—', three ? seg[0] : r.pos === 1 ? '' : gap(r.best_ms, top)] : [r.best_ms ? fmtMs(r.best_ms) : '—', r.pos === 1 ? '' : gap(r.best_ms, top)],
             };
           }),
         })} />
@@ -72,7 +72,7 @@ export default function WeekendSessions({ race, b, season }) {
       <div className="table-scroll">
         <table className="tower">
           <thead><tr><th scope="col"><span className="sr-only">Posición</span></th><th scope="col">Piloto</th>
-            {quali ? <><th scope="col" className="num">Q1</th><th scope="col" className="num">Q2</th><th scope="col" className="num">Q3</th></> : <th scope="col" className="num">Mejor vuelta</th>}
+            {quali && !three ? <th scope="col" className="num">Tiempo</th> : quali ? <><th scope="col" className="num">Q1</th><th scope="col" className="num">Q2</th><th scope="col" className="num">Q3</th></> : <th scope="col" className="num">Mejor vuelta</th>}
             <th scope="col" className="num">Dif.</th><th scope="col" className="num hide-sm">Vueltas</th></tr></thead>
           <tbody>
             {list.map((r) => {
@@ -81,7 +81,7 @@ export default function WeekendSessions({ race, b, season }) {
                 <tr key={r.driver_id}>
                   <td style={{ width: 46 }}><Pos n={r.pos} /></td>
                   <td><div className="who"><Stripe team={t} /><div><DriverLink driver={b.driver[r.driver_id]} /><div className="sub">{t?.name ?? ''}</div></div></div></td>
-                  {quali ? [r.q1_ms, r.q2_ms, r.q3_ms].map((v, k) => <td key={k} className="num mono">{v ? fmtMs(v) : '—'}</td>) : <td className="num mono">{r.best_ms ? fmtMs(r.best_ms) : '—'}</td>}
+                  {quali ? (three ? [r.q1_ms, r.q2_ms, r.q3_ms] : [r.q1_ms]).map((v, k) => <td key={k} className="num mono">{v ? fmtMs(v) : '—'}</td>) : <td className="num mono">{r.best_ms ? fmtMs(r.best_ms) : '—'}</td>}
                   <td className="num mono">{r.pos === 1 ? '' : gap(r.best_ms, top)}</td>
                   <td className="num hide-sm">{r.laps}</td>
                 </tr>
